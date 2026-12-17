@@ -89,9 +89,15 @@ example `rclone sync bucket/registries surf:<bucket>/registries`.
 
 ## Status
 
-The first complete snapshots of ClinicalTrials.gov, PROSPERO and ICTRP are
-being collected; the ClinicalTrials.gov files are built. The data will be
-served from a European object store (SURF Object Store, Amsterdam), with a
-yearly archived version with a DOI, once hosting is arranged and the terms
-of each source have been checked. This repository holds the documentation
-and scripts.
+**ClinicalTrials.gov is available now**, temporarily from GitHub: the
+[`data` branch](https://github.com/scienceverse/snapshots/tree/data) of this
+repository holds the files in the layout above, for example
+`https://raw.githubusercontent.com/scienceverse/snapshots/data/registries/ctgov/NCT0458.parquet`.
+That branch is replaced with a single commit at each update, so its history
+does not grow.
+
+The snapshots of PROSPERO and ICTRP are still being collected. The data will
+move to a European object store (SURF Object Store, Amsterdam), in the same
+layout, with a yearly archived version with a DOI, once hosting is arranged
+and the terms of each source have been checked. The `main` branch holds the
+documentation and scripts.

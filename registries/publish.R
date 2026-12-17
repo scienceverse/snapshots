@@ -9,7 +9,8 @@
 #
 # Reads the tables made by metacheck's data-raw/ctgov_snapshot.R,
 # prospero_snapshot.R and ictrp_snapshot.R (build step) from
-# METACHECK_SNAPSHOT_DIR (default ~/metacheck_snapshots), and writes to
+# METACHECK_SNAPSHOT_DIR (default ~/metacheck_snapshots), only those named in
+# SNAPSHOTS_SOURCES if set (such as "ctgov"), and writes to
 # SNAPSHOTS_OUT_DIR (default <snapshot dir>/bucket), whose contents mirror the
 # object store: <out>/registries/... is s3://<bucket>/registries/...
 # Uses metacheck's registry table to put numbers in their usual form: set
@@ -214,6 +215,10 @@ publish_registry <- function(x, registry) {
 
 tables <- list(ctgov = read_ctgov(), prospero = read_prospero(), ictrp = read_ictrp())
 tables <- tables[!vapply(tables, is.null, logical(1))]
+# SNAPSHOTS_SOURCES limits the publish to some sources (comma separated), such
+# as "ctgov" while the others are still being downloaded
+only <- trimws(strsplit(Sys.getenv("SNAPSHOTS_SOURCES", ""), ",")[[1]])
+if (length(only)) tables <- tables[names(tables) %in% only]
 log_line("sources:", paste(names(tables), collapse = ", "))
 all <- dplyr::bind_rows(lapply(tables, \(t) {
   t[] <- lapply(t, \(v) if (inherits(v, c("POSIXct", "Date"))) format(v) else v)
