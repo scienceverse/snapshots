@@ -26,26 +26,51 @@ RCT Registry, PreclinicalTrials.eu, the Animal Study Registry and INPLASY)
 are read one registration at a time by metacheck's readers, from their
 public interfaces. They may be added here later.
 
-## Layout (planned)
+## Layout
 
 ```
 registries/
-  ctgov/NCT0000.parquet ... NCT0699.parquet   about 1,000 studies each
-  prospero/...
-  ictrp/...
-  index.parquet       every registration number, including secondary ids,
-                      and the file and row of its record
-  fields.tsv          the columns, and the item of each source they come from
+  manifest.json            every file, with its records, size and checksum; the
+                           prefix length of each registry; sources and terms
+  fields.tsv               the columns, and the item of each source they come from
+  ctgov/NCT0458.parquet    the studies whose number starts with NCT0458 (about 770)
+  anzctr/...  chictr/...   one folder per registry
+  crosswalk/euctr.parquet  EudraCT numbers given as secondary ids of records in
+                           other registries (key, key_registry, registry, id)
 ```
 
-The columns are the same for every source where the source has the item.
-`fields.tsv` lists, for each source, which of its items fills which column.
-That table is metacheck's `prereg_registry_fields.tsv`. Every record also
-gives its source, the date it was collected and a link to the original.
+**Finding a record.** For a number N of registry R (in the form metacheck's
+`registration_ids()` gives, such as `NCT04582994` or `ACTRN12618000123456`),
+take the first `prefix_length` characters of N (from `manifest.json`), with
+characters other than letters, digits and `-` written as `_`. The record is
+in `registries/R/<that>.parquet`, in the row whose `id` is N. A number known
+only as another registry's secondary id (an EudraCT number of a trial
+registered on ClinicalTrials.gov, an old NTR number) is in
+`registries/crosswalk/R.parquet`, which gives the registry and number of the
+record.
+
+The prefix length is chosen per registry so that 95% of the files hold at
+most 2,000 records, and is kept while files stay between 500 and 4,000
+records, so the layout is stable from one update to the next. An update
+rewrites only the files whose records changed.
+
+**Columns.** Every registry's files start with the same columns: `id`,
+`registry`, `source`, `url`, `title`, `date_registered`, `date_start`,
+`registered_prospectively`, `days_registered_after_start`, `sample_size`,
+`primary_outcomes`, `secondary_outcomes`, `conditions`, `interventions`,
+`study_type`, `status`, `sponsor`, `contact`, `countries`, `secondary_ids`,
+`date_last_update` and `snapshot_date` (empty where a source lacks the item).
+A source's other items follow. `fields.tsv` (metacheck's
+`prereg_registry_fields.tsv`) lists which item of each source fills which
+column.
+
+**Sizes** (first build, December 2026): ClinicalTrials.gov is 800 files,
+922 MB in total, a median of 1.2 MB per file. The EudraCT crosswalk is
+21,015 numbers in 234 KB.
 
 ## Making a snapshot
 
-The scripts are in metacheck's `data-raw/` folder for now:
+The download scripts are in metacheck's `data-raw/` folder for now:
 
 - `ctgov_snapshot.R`: `fetch` downloads all studies (about an hour); `build`
   makes the table.
@@ -57,8 +82,16 @@ The scripts are in metacheck's `data-raw/` folder for now:
 All scripts resume where they stopped. They write to the folder set by the
 environment variable `METACHECK_SNAPSHOT_DIR`.
 
+`registries/publish.R` (in this repository) turns their tables into the
+layout above, in a local folder that mirrors the object store
+(`SNAPSHOTS_OUT_DIR`). Publishing is then one sync of that folder, for
+example `rclone sync bucket/registries surf:<bucket>/registries`.
+
 ## Status
 
 The first complete snapshots of ClinicalTrials.gov, PROSPERO and ICTRP are
-being collected. The files above will appear here once the layout is
-finished and the terms of each source have been checked.
+being collected; the ClinicalTrials.gov files are built. The data will be
+served from a European object store (SURF Object Store, Amsterdam), with a
+yearly archived version with a DOI, once hosting is arranged and the terms
+of each source have been checked. This repository holds the documentation
+and scripts.
