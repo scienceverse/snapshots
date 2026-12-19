@@ -9,19 +9,17 @@
       "commit": "a9e852decb9db8cebd06205c392fc5a6a89fb07d",
       "releases": "https://doi.org/10.5281/zenodo.24461022",
       "licence": "cc-by-4.0",
-      "records": 3134,
-      "sha256_csv": "7327506fd1812b2fd24ab12625f1dd0b4cc0999a5a396d3ae5b0a10accf04121",
-      "columns": ["id", "id_md5", "doi_o", "alt_identifier_o", "doi_o_hash", "title_o", "author_o", "journal_o", "year_o", "volume_o", "issue_o", "pages_o", "apa_ref_o", "bibtex_ref_o", "url_o", "language_o", "doi_r", "alt_identifier_r", "doi_r_hash", "title_r", "author_r", "journal_r", "year_r", "volume_r", "issue_r", "pages_r", "apa_ref_r", "bibtex_ref_r", "url_r", "language_r", "oa_url_o", "oa_url_r", "outcome", "outcome_quote", "outcome_quote_source", "type", "source", "oa_work_id_o", "oa_work_id_r", "author_overlap", "author_overlap_pct", "abstract_r", "outcome_computation", "outcome_computational_quote", "out_quote_computational_source", "outcome_robustness", "outcome_robustness_quote", "out_quote_robust_source", "outcome_replication", "outcome_replication_quote", "out_quote_replication_source", "flora_id", "source_display_id", "source_record_id"],
+      "records_source": 3134,
+      "sha256_source": "7327506fd1812b2fd24ab12625f1dd0b4cc0999a5a396d3ae5b0a10accf04121",
+      "summarised_by": "0.6.0.36",
+      "records": 3101,
+      "columns": ["doi_o", "apa_ref_o", "doi_r", "apa_ref_r", "url_r", "title_r", "alt_identifier_r", "outcome", "outcome_quote", "type"],
       "files": [
         {
-          "path": "databases/flora/flora.csv.gz",
-          "bytes": 3503400,
-          "sha256": "1ef0f7baf909d227f5df1f1c64820c4a84cc7b342d46f619d0aa89f61a5556d0"
-        },
-        {
-          "path": "databases/flora/FLORA_DATA_TABLE.md",
-          "bytes": 28161,
-          "sha256": "9a92edf7dcb97b5bc101304bd6f738bdbdaa9773f0f4420bc91e2fbd05e9f45d"
+          "path": "databases/flora/flora.csv",
+          "bytes": 2935059,
+          "sha256": "cd0f9a46936034b2813fde140281d4f843a4390eb1bee646e5c2874e5d0f2f6e",
+          "md5": "0394b72183c06ffdc1b5c2acd260015d"
         }
       ]
     }
