@@ -71,7 +71,7 @@ rewrites only the files whose records changed.
 `registry`, `source`, `url`, `title`, `date_registered`, `date_start`,
 `registered_prospectively`, `days_registered_after_start`, `sample_size`,
 `primary_outcomes`, `secondary_outcomes`, `conditions`, `interventions`,
-`study_type`, `status`, `sponsor`, `contact`, `countries`, `secondary_ids`,
+`study_type`, `status`, `sponsor`, `countries`, `secondary_ids`,
 `date_last_update` and `snapshot_date` (empty where a source lacks the item).
 A source's other items follow. `fields.tsv` (metacheck's
 `prereg_registry_fields.tsv`) lists which item of each source fills which
@@ -81,6 +81,40 @@ column.
 total, a median of 1.2 MB per file. The OSF registrations are 1,023 files,
 2.7 GB in total, a median of 2.8 MB per file (larger, because the answers are
 kept as given). The EudraCT crosswalk is 21,015 numbers in 234 KB.
+
+## What is not in the public copy, and why
+
+The registries give the names and contact details of the people who
+registered or ran a study, and the OSF lists each registration's authors.
+None of this is needed to study what was registered, and a public table of
+hundreds of thousands of names and e-mail addresses invites misuse, so it
+is not published here. `registries/private.R` decides what is left out:
+
+- **Columns about people**: the contact (name, affiliation and e-mail),
+  the OSF's contributors and their profile ids, who registered a study,
+  copyright holders, custom citations, and every column whose name is
+  about authors, contacts, e-mail, phone, ORCIDs, affiliations,
+  investigators or reviewers (for example the OSF's `authors`,
+  `corresponding_author_orcid` and `suggested_reviewers`). The rule is by
+  column name, so columns of new OSF templates or new registries are left
+  out too. Columns about methods, such as how a systematic review will
+  contact the authors of studies, stay.
+- **Answers about people in the OSF's JSON** (`responses_json`,
+  `registered_meta_json`): the answers to questions about authors, names,
+  contacts and affiliations are set to `null`, so the JSON keeps all its
+  keys.
+- **E-mail addresses in all other text** (descriptions, outcomes, answers)
+  are replaced by `[e-mail address removed]`.
+
+Names in free text (a description that says who will run the study) are not
+removed: they cannot be found reliably, and they are what the registrants
+chose to write in a public registration.
+
+The left-out data are kept in a private copy of the same layout
+(`registries_private/`, made by `publish.R` in a separate folder), stored
+on private storage only, so that the snapshot can be rebuilt as the
+registries gave it. Each update checks that no e-mail address is left in
+the public files before they are written.
 
 ## Making a snapshot
 
@@ -92,7 +126,9 @@ The download scripts are in metacheck's `data-raw/` folder for now:
   every record (about two days); `build` makes the table.
 - `ictrp_snapshot.R`: `fetch` exports every month of registration since
   1999; `update` exports the last 90 days again; `gaps` exports the days
-  no stored export covers (after network failures); `build` makes the table.
+  no stored export covers (after network failures); `build` makes the table
+  (`ictrp.rds`, and `ictrp.parquet`, which `publish.R` reads in part: all
+  1.2 million trials do not fit in a laptop's memory at once).
 - `osf_snapshot.R`: `fetch` downloads every registration (one to two days);
   `import` adds an earlier download; `templates` and `contributors` fetch
   the questions of each template and long contributor lists; `build` makes
@@ -103,7 +139,9 @@ environment variable `METACHECK_SNAPSHOT_DIR`.
 
 `registries/publish.R` (in this repository) turns their tables into the
 layout above, in a local folder that mirrors the object store
-(`SNAPSHOTS_OUT_DIR`). Publishing is then one sync of that folder, for
+(`SNAPSHOTS_OUT_DIR`), and the private part in another
+(`SNAPSHOTS_PRIVATE_DIR`), which is never synced to a public place.
+Publishing is then one sync of the public folder, for
 example `rclone sync bucket/registries <remote>:<bucket>/registries`.
 `SNAPSHOTS_SOURCES` (such as `ictrp`) publishes only some sources; the other
 registries' files, index entries and crosswalk rows are kept as they are.
@@ -111,17 +149,21 @@ registries' files, index entries and crosswalk rows are kept as they are.
 ## Status
 
 **Available now**, temporarily from GitHub: ClinicalTrials.gov (616,522
-studies, December 2026) and the OSF registrations (329,865, December 2026).
+studies, December 2026), the OSF registrations (330,207, December 2026) and
+the WHO ICTRP (496,546 trials of 16 registries, among them ANZCTR, ChiCTR,
+CTRI, jRCT and UMIN, IRCT, the Dutch register and PACTR; processed by WHO
+ICTRP up to 17 December 2026).
 The [`data` branch](https://github.com/scienceverse/snapshots/tree/data) of
 this repository holds the files in the layout above, for example
 `https://raw.githubusercontent.com/scienceverse/snapshots/data/registries/ctgov/NCT0458.parquet`.
-Each update is added to that branch as a new commit; use
+Each update is added to that branch as a new commit (the branch was started
+anew on 19 December 2026, when the personal contact information was taken
+out); use
 `registries/manifest.json` (the date of each snapshot and a checksum of every
 file), not commit ids. metacheck (0.6.0.33 and later) looks numbers up in
 these files before it asks a registry.
 
-**Coming:** ICTRP (downloaded; being built and checked). PROSPERO is being
-downloaded, and is published once CRD has confirmed that its data may be
+**Coming:** PROSPERO is being downloaded, and is published once CRD has confirmed that its data may be
 shared here.
 
 **Hosting.** GitHub is a temporary home. The data will move to European

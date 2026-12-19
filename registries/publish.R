@@ -17,11 +17,22 @@
 # object store: <out>/registries/... is s3://<bucket>/registries/...
 # Uses metacheck's registry table to put numbers in their usual form: set
 # METACHECK_PATH to a metacheck source folder, or install metacheck.
+#
+# Personal contact information (names, e-mail addresses, ORCIDs, account ids
+# of people) is not published: private.R splits each registry's records, and
+# the private parts go to SNAPSHOTS_PRIVATE_DIR (default <snapshot dir>/private)
+# as registries_private/<registry>/<file>.parquet, in the same layout, with a
+# manifest of their own. That folder is never synced to the public store.
 
 snapshot_dir <- path.expand(trimws(Sys.getenv("METACHECK_SNAPSHOT_DIR", "~/metacheck_snapshots")))
 out_dir <- path.expand(trimws(Sys.getenv("SNAPSHOTS_OUT_DIR", file.path(snapshot_dir, "bucket"))))
 topic_dir <- file.path(out_dir, "registries")
 dir.create(topic_dir, recursive = TRUE, showWarnings = FALSE)
+private_dir <- path.expand(trimws(Sys.getenv("SNAPSHOTS_PRIVATE_DIR", file.path(snapshot_dir, "private"))))
+private_topic_dir <- file.path(private_dir, "registries_private")
+dir.create(private_topic_dir, recursive = TRUE, showWarnings = FALSE)
+here <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1]))
+source(file.path(if (is.na(here)) "registries" else here, "private.R"))
 mc_path <- Sys.getenv("METACHECK_PATH", "")
 if (nzchar(mc_path)) suppressMessages(devtools::load_all(mc_path, quiet = TRUE)) else suppressMessages(library(metacheck))
 mc <- asNamespace("metacheck")
@@ -58,11 +69,12 @@ sources <- list(
 more_names <- c(osf = "OSF Registries")
 
 # The columns every registry's files have (NA where a source lacks the item),
-# first and in this order; a source's other columns follow
+# first and in this order; a source's other columns follow. The contact is in
+# the private part only
 common <- c("id", "registry", "source", "url", "title", "date_registered", "date_start",
             "registered_prospectively", "days_registered_after_start", "sample_size",
             "primary_outcomes", "secondary_outcomes", "conditions", "interventions",
-            "study_type", "status", "sponsor", "contact", "countries", "secondary_ids",
+            "study_type", "status", "sponsor", "countries", "secondary_ids",
             "date_last_update", "snapshot_date")
 
 # Registration numbers in the form metacheck's registration_ids() gives
@@ -113,21 +125,29 @@ read_prospero <- function() {
 # registry, and ICTRP's items would take the place of the reader's (ISRCTN's
 # history of each item, for example).
 read_ictrp <- function(skip = c("ctgov", "isrctn", "euctr", "drks", "ctis")) {
-  path <- file.path(snapshot_dir, "ictrp", "ictrp.rds")
+  # ictrp.parquet (with each trial's prefix, trial_prefix) is read in part:
+  # only the columns used, and without the trials of the registries left out
+  # (half of ICTRP is ClinicalTrials.gov); all of ictrp.rds would not fit in
+  # the memory of a laptop next to the work done on it
+  path <- file.path(snapshot_dir, "ictrp", "ictrp.parquet")
   if (!file.exists(path)) return(NULL)
-  x <- readRDS(path)
+  ds <- arrow::open_dataset(path)
   fields <- mc$.prereg_registry_fields("ictrp")
-  fields <- fields[!is.na(fields$path) & fields$path %in% names(x), , drop = FALSE]
-  out <- as.data.frame(lapply(stats::setNames(fields$path, fields$field), \(p) x[[p]]))
-  out$ictrp_id <- out$id
+  fields <- fields[!is.na(fields$path) & fields$path %in% names(ds), , drop = FALSE]
+  cols <- intersect(names(ds), c(fields$path, "TrialID", "ids", grep("^Contact_", names(ds), value = TRUE)))
+  prefixes <- c(ctgov = "NCT", isrctn = "ISRCTN", euctr = "EUCTR", drks = "DRKS", ctis = "CTIS")
+  drop <- unname(prefixes[intersect(skip, names(prefixes))])
+  x <- as.data.frame(dplyr::collect(dplyr::select(dplyr::filter(ds, !trial_prefix %in% drop), dplyr::all_of(cols))))
+  x[] <- lapply(x, \(v) if (inherits(v, "POSIXct")) format(v) else v)
   # the registry and number of each trial's own id
   own <- numbers_in(x$TrialID)
-  own <- own[!duplicated(own$i), , drop = FALSE]
-  out$registry <- NA_character_
-  out$registry[own$i] <- own$registry
-  out$id[own$i] <- own$id
-  out <- out[!is.na(out$registry) & !out$registry %in% skip, , drop = FALSE]
-  x <- x[match(out$ictrp_id, x$TrialID), , drop = FALSE]
+  own <- own[!duplicated(own$i) & !own$registry %in% skip, , drop = FALSE]
+  x <- x[own$i, , drop = FALSE]
+  out <- as.data.frame(lapply(stats::setNames(fields$path, fields$field), \(p) x[[p]]))
+  out$ictrp_id <- out$id
+  out$registry <- own$registry
+  out$id <- own$id
+  log_line("ICTRP:", nrow(x), "trials of registries published from ICTRP")
   out$source <- "ictrp"
   out$url <- ifelse(is.na(out$registry_url), paste0("https://trialsearch.who.int/Trial2.aspx?TrialID=", out$ictrp_id),
                     out$registry_url)
@@ -165,6 +185,7 @@ read_ictrp <- function(skip = c("ctgov", "isrctn", "euctr", "drks", "ctis")) {
   out <- out[order(out$date_processed, decreasing = TRUE), , drop = FALSE]
   out <- out[!duplicated(paste(out$registry, out$id)), , drop = FALSE]
   out$ids <- x$ids[match(out$ictrp_id, x$TrialID)]
+  log_line("ICTRP:", nrow(out), "records")
   out
 }
 
@@ -229,6 +250,11 @@ osf_fields <- function(columns) {
 
 manifest_path <- file.path(topic_dir, "manifest.json")
 old <- if (file.exists(manifest_path)) jsonlite::read_json(manifest_path, simplifyVector = FALSE) else list()
+private_manifest_path <- file.path(private_topic_dir, "manifest.json")
+old_private <- if (file.exists(private_manifest_path)) jsonlite::read_json(private_manifest_path, simplifyVector = FALSE) else list()
+# the wording of the OSF's questions, to find the answers about people
+questions_path <- file.path(snapshot_dir, "osf", "questions.rds")
+questions <- if (file.exists(questions_path)) as.data.frame(readRDS(questions_path))
 
 # The start of a number that names its file: the shortest start that keeps
 # 95% of the files at `target` records or fewer (a few dense ranges, such as
@@ -275,8 +301,12 @@ write_part <- function(rows, path, rel, before) {
        sha256 = digest::digest(file = path, algo = "sha256"), data_hash = hash)
 }
 
+private_entries <- old_private$registries %||% list()
+
 publish_registry <- function(x, registry) {
   x <- x[!is.na(x$id) & !duplicated(x$id), , drop = FALSE]
+  parts <- split_private(x, questions)
+  x <- parts$public
   for (col in setdiff(common, names(x))) x[[col]] <- NA
   x <- x[, c(common, setdiff(names(x), common)), drop = FALSE]
   len <- prefix_length(x$id, registry)
@@ -291,6 +321,20 @@ publish_registry <- function(x, registry) {
   # files of numbers that are gone
   now <- vapply(files, \(f) f$path, character(1))
   unlink(file.path(out_dir, setdiff(names(before), now)))
+  # the private part, in files of the same names
+  p <- parts$private
+  p_prefix <- substr(p$id, 1, len)
+  p_before <- private_entries[[registry]]$files %||% list()
+  names(p_before) <- vapply(p_before, \(f) f$path, character(1))
+  p_files <- unname(lapply(split(seq_len(nrow(p)), p_prefix), \(i) {
+    rel <- file.path("registries_private", registry, file_name(p_prefix[i[1]]))
+    write_part(p[i, , drop = FALSE], file.path(private_dir, rel), rel, p_before[[rel]])
+  }))
+  p_now <- vapply(p_files, \(f) f$path, character(1))
+  unlink(file.path(private_dir, setdiff(names(p_before), p_now)))
+  private_entries[[registry]] <<- list(registry = registry, records = nrow(p), prefix_length = len, files = p_files)
+  log_line(registry, "-", nrow(p), "records with personal data kept apart; e-mail addresses masked in",
+           if (length(parts$masked)) paste(parts$masked, collapse = ", ") else "no column")
   src <- unique(x$source)
   log_line(registry, "-", nrow(x), "records in", length(files), "files, prefix length", len,
            sprintf("(%.1f MB)", sum(vapply(files, \(f) f$bytes, numeric(1))) / 1e6))
@@ -355,9 +399,8 @@ log_line(nrow(cw), "numbers in other registries in", length(crosswalk), "crosswa
 
 # The wording of the questions of each OSF template version
 tables <- old$tables %||% list()
-questions_path <- file.path(snapshot_dir, "osf", "questions.rds")
-if ("osf" %in% published && file.exists(questions_path)) {
-  q <- as.data.frame(readRDS(questions_path))
+if ("osf" %in% published && !is.null(questions)) {
+  q <- questions
   rel <- "registries/osf_questions.parquet"
   tables$osf_questions <- write_part(q[order(q$template_id, q$position), , drop = FALSE],
                                      file.path(out_dir, rel), rel, tables$osf_questions)
@@ -391,6 +434,7 @@ if ("osf" %in% names(columns)) {
   was <- utils::read.delim(fields_path, quote = "", na.strings = "", colClasses = "character")
   fields <- rbind(fields, was[was$registry %in% "osf", names(fields), drop = FALSE])
 }
+fields <- fields[!is_private(fields$field), , drop = FALSE]
 utils::write.table(fields, fields_path, sep = "\t", quote = FALSE, row.names = FALSE, na = "")
 
 manifest <- list(
@@ -407,5 +451,9 @@ manifest <- list(
   tables = tables
 )
 jsonlite::write_json(manifest, manifest_path, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null")
+jsonlite::write_json(list(topic = "registries_private", generated = manifest$generated,
+                          note = "Personal contact information of the public registries/ files; not to be published",
+                          registries = private_entries[sort(names(private_entries))]),
+                     private_manifest_path, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null")
 log_line("manifest:", sum(vapply(entries, \(e) e$records, numeric(1))), "records of", length(entries),
          "registries written to", topic_dir)

@@ -35,6 +35,12 @@ instead.
   owner's consent where it is needed, with an honest user agent and few
   requests. The scripts that make each snapshot are public, so every
   snapshot can be rebuilt and checked.
+- **No personal contact information.** Names, e-mail addresses, phone
+  numbers, ORCIDs and account ids of the people who registered or ran a
+  study are not published: they are not needed to study the research, and
+  a public copy could be misused (for spam, for example). They are kept
+  apart, in a private copy that is not shared. Organisations, such as
+  sponsors and funders, are published.
 - **Credit and terms.** Every collection names its source, the date its data
   were collected, and the source's terms of use. Follow those terms when you
   reuse the data.
