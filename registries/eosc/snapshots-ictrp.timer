@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly update of the ictrp registry snapshot
+
+[Timer]
+OnCalendar=Mon *-*-* 03:00:00 UTC
+Persistent=true
+Unit=snapshots-update@ictrp.service
+
+[Install]
+WantedBy=timers.target

@@ -10,9 +10,11 @@
 # Reads the tables made by metacheck's data-raw/ctgov_snapshot.R,
 # prospero_snapshot.R, ictrp_snapshot.R and osf_snapshot.R (build step) from
 # METACHECK_SNAPSHOT_DIR (default ~/metacheck_snapshots), only those named in
-# SNAPSHOTS_SOURCES if set (such as "ctgov"). Registries of other sources keep
-# their entries in the manifest and the crosswalk that are in the output
-# folder, so start from a copy of what is online. Writes to
+# SNAPSHOTS_SOURCES if set (such as "ctgov"). Tables in Parquet are read a
+# group of records at a time (SNAPSHOTS_GROUP_ROWS, default 40,000), so a
+# source larger than the computer's memory can be published. Registries of
+# other sources keep their entries in the manifest and the crosswalk that are
+# in the output folder, so start from a copy of what is online. Writes to
 # SNAPSHOTS_OUT_DIR (default <snapshot dir>/bucket), whose contents mirror the
 # object store: <out>/registries/... is s3://<bucket>/registries/...
 # Uses metacheck's registry table to put numbers in their usual form: set
@@ -73,7 +75,7 @@ more_names <- c(osf = "OSF Registries")
 # first and in this order; a source's other columns follow. The contact is in
 # the private part only
 common <- c("id", "registry", "source", "url", "title", "date_registered", "date_start",
-            "registered_prospectively", "days_registered_after_start", "sample_size",
+            "registered_prospectively", "days_registered_after_start", "sample_size", "sample_size_text",
             "primary_outcomes", "secondary_outcomes", "conditions", "interventions",
             "study_type", "status", "sponsor", "countries", "secondary_ids",
             "date_last_update", "snapshot_date")
@@ -86,7 +88,13 @@ registries <- registries[registries$kind %in% "number", , drop = FALSE]
 registries$context <- NA
 numbers_in <- function(text) {
   text <- ifelse(is.na(text), "", as.character(text))
-  mc$.prereg_numbers_in(text, registries)
+  if (!length(text)) return(mc$.prereg_numbers_in(text, registries))
+  # in chunks: hundreds of thousands of texts at once take gigabytes for each pattern
+  do.call(rbind, lapply(split(seq_along(text), (seq_along(text) - 1) %/% 100000), \(i) {
+    f <- mc$.prereg_numbers_in(text[i], registries)
+    f$i <- i[f$i]
+    f
+  }))
 }
 
 first_number <- function(x) {
@@ -98,24 +106,79 @@ first_number <- function(x) {
 }
 
 # --- the sources as tables of records ---------------------------------------
+#
+# A source is published one group of records at a time, so that no table of a
+# whole source has to fit in memory (the OSF's and ICTRP's do not fit in the
+# 8 GB of the computer that runs the updates). Each read_<source>() gives
+# NULL, or a list of
+# - index: a data frame of every record's registry, id, source and
+#   snapshot_date, and the secondary_ids and ids the crosswalk is made of;
+# - rows(registry, ids): the full records of those numbers of a registry.
 
+# dates as text, as the files have them
+as_text_dates <- function(x) {
+  x[] <- lapply(x, \(v) if (inherits(v, c("POSIXct", "Date"))) format(v) else v)
+  x
+}
+
+index_columns <- c("registry", "id", "source", "snapshot_date", "secondary_ids", "ids")
+
+# A table that is in memory already
+frame_source <- function(x) {
+  x <- as_text_dates(x)
+  list(index = x[, intersect(index_columns, names(x)), drop = FALSE],
+       rows = function(registry, ids) x[x$registry %in% registry & x$id %in% ids, , drop = FALSE])
+}
+
+# A table in Parquet (one file, or a folder of files) of a source that has
+# one registry: the index is read once, and each group of records with a
+# filter on the numbers. The range filter lets arrow skip the files and row
+# groups that hold no number of the group; arrow compares text by its bytes,
+# hence the sort by bytes (radix)
+parquet_source <- function(path, registry, source, finish = identity) {
+  ds <- arrow::open_dataset(path)
+  index <- as.data.frame(dplyr::collect(dplyr::select(ds, dplyr::any_of(index_columns))))
+  index$registry <- registry
+  index$source <- source
+  list(index = as_text_dates(index), rows = function(r, ids) {
+    ids <- sort(unique(ids), method = "radix")
+    lo <- ids[1]
+    hi <- ids[length(ids)]
+    x <- as.data.frame(dplyr::collect(dplyr::filter(ds, id >= lo, id <= hi, id %in% ids)))
+    x$registry <- registry
+    x$source <- source
+    finish(as_text_dates(x))
+  })
+}
+
+# ClinicalTrials.gov: ctgov.parquet, written by ctgov_snapshot.R build, or
+# else ctgov.rds
 read_ctgov <- function() {
+  path <- file.path(snapshot_dir, "ctgov", "ctgov.parquet")
+  if (file.exists(path)) return(parquet_source(path, "ctgov", "ctgov"))
   path <- file.path(snapshot_dir, "ctgov", "ctgov.rds")
   if (!file.exists(path)) return(NULL)
   x <- readRDS(path)
   x$registry <- "ctgov"
   x$source <- "ctgov"
-  x
+  frame_source(x)
 }
 
+# PROSPERO: prospero.parquet, written by prospero_snapshot.R build, or else
+# prospero.rds
 read_prospero <- function() {
+  add_url <- \(x) {
+    if (is.null(x$url)) x$url <- paste0("https://www.crd.york.ac.uk/PROSPERO/view/", x$id)
+    x
+  }
+  path <- file.path(snapshot_dir, "prospero", "prospero.parquet")
+  if (file.exists(path)) return(parquet_source(path, "prospero", "prospero", add_url))
   path <- file.path(snapshot_dir, "prospero", "prospero.rds")
   if (!file.exists(path)) return(NULL)
   x <- readRDS(path)
   x$registry <- "prospero"
   x$source <- "prospero"
-  if (is.null(x$url)) x$url <- paste0("https://www.crd.york.ac.uk/PROSPERO/view/", x$id)
-  x
+  frame_source(add_url(x))
 }
 
 # ICTRP's items under metacheck's field names (prereg_registry_fields.tsv),
@@ -128,8 +191,8 @@ read_prospero <- function() {
 read_ictrp <- function(skip = c("ctgov", "isrctn", "euctr", "drks", "ctis")) {
   # ictrp.parquet (with each trial's prefix, trial_prefix) is read in part:
   # only the columns used, and without the trials of the registries left out
-  # (half of ICTRP is ClinicalTrials.gov); all of ictrp.rds would not fit in
-  # the memory of a laptop next to the work done on it
+  # (half of ICTRP is ClinicalTrials.gov); first the numbers and dates, to
+  # choose each number's record, then the records a group at a time
   path <- file.path(snapshot_dir, "ictrp", "ictrp.parquet")
   if (!file.exists(path)) return(NULL)
   ds <- arrow::open_dataset(path)
@@ -138,8 +201,35 @@ read_ictrp <- function(skip = c("ctgov", "isrctn", "euctr", "drks", "ctis")) {
   cols <- intersect(names(ds), c(fields$path, "TrialID", "ids", grep("^Contact_", names(ds), value = TRUE)))
   prefixes <- c(ctgov = "NCT", isrctn = "ISRCTN", euctr = "EUCTR", drks = "DRKS", ctis = "CTIS")
   drop <- unname(prefixes[intersect(skip, names(prefixes))])
-  x <- as.data.frame(dplyr::collect(dplyr::select(dplyr::filter(ds, !trial_prefix %in% drop), dplyr::all_of(cols))))
-  x[] <- lapply(x, \(v) if (inherits(v, "POSIXct")) format(v) else v)
+  trials <- dplyr::filter(ds, !trial_prefix %in% drop)
+  path_of <- \(field) fields$path[match(field, fields$field)]
+  # the index: each trial's registry and number, the newest export of each
+  # number (EUCTR gives one per country), and the numbers for the crosswalk
+  ix <- as_text_dates(as.data.frame(dplyr::collect(dplyr::select(trials, dplyr::any_of(
+    c("TrialID", "ids", path_of("secondary_ids"), path_of("date_processed")))))))
+  own <- numbers_in(ix$TrialID)
+  own <- own[!duplicated(own$i) & !own$registry %in% skip, , drop = FALSE]
+  first_ids <- ix$ids[own$i]
+  ix <- ix[own$i, , drop = FALSE]
+  index <- data.frame(registry = own$registry, id = own$id, source = "ictrp", TrialID = ix$TrialID,
+                      date_processed = ix[[path_of("date_processed")]],
+                      secondary_ids = ix[[path_of("secondary_ids")]])
+  index$ids <- first_ids[match(index$TrialID, ix$TrialID)]
+  log_line("ICTRP:", nrow(index), "trials of registries published from ICTRP")
+  index <- index[order(index$date_processed, decreasing = TRUE), , drop = FALSE]
+  index <- index[!duplicated(paste(index$registry, index$id)), , drop = FALSE]
+  index$snapshot_date <- substr(as.character(index$date_processed), 1, 10)
+  log_line("ICTRP:", nrow(index), "records")
+  rm(ix, own, first_ids)
+  list(index = index, rows = function(r, ids) {
+    tids <- index$TrialID[index$registry %in% r & index$id %in% ids]
+    x <- as_text_dates(as.data.frame(dplyr::collect(dplyr::select(dplyr::filter(trials, TrialID %in% tids), dplyr::all_of(cols)))))
+    ictrp_records(x, fields, skip)
+  })
+}
+
+# ICTRP's trials (the columns of the export) as records
+ictrp_records <- function(x, fields, skip) {
   # the registry and number of each trial's own id
   own <- numbers_in(x$TrialID)
   own <- own[!duplicated(own$i) & !own$registry %in% skip, , drop = FALSE]
@@ -148,7 +238,6 @@ read_ictrp <- function(skip = c("ctgov", "isrctn", "euctr", "drks", "ctis")) {
   out$ictrp_id <- out$id
   out$registry <- own$registry
   out$id <- own$id
-  log_line("ICTRP:", nrow(x), "trials of registries published from ICTRP")
   out$source <- "ictrp"
   out$url <- ifelse(is.na(out$registry_url), paste0("https://trialsearch.who.int/Trial2.aspx?TrialID=", out$ictrp_id),
                     out$registry_url)
@@ -182,19 +271,22 @@ read_ictrp <- function(skip = c("ctgov", "isrctn", "euctr", "drks", "ctis")) {
   contact <- cbind(ifelse(nzchar(name), name, NA), part(x$Contact_Affiliation), part(x$Contact_Email))
   out$contact <- apply(contact, 1, \(r) if (all(is.na(r))) NA_character_ else paste(r[!is.na(r)], collapse = ", "))
   out$snapshot_date <- substr(as.character(out$date_processed), 1, 10)
-  # one record per number: the newest export (EUCTR gives one per country)
+  # one record per number: the newest export
   out <- out[order(out$date_processed, decreasing = TRUE), , drop = FALSE]
   out <- out[!duplicated(paste(out$registry, out$id)), , drop = FALSE]
   out$ids <- x$ids[match(out$ictrp_id, x$TrialID)]
-  log_line("ICTRP:", nrow(out), "records")
   out
 }
 
-# The registrations on the OSF, with the answers to each template's questions
+# The registrations on the OSF, with the answers to each template's questions:
+# the folder osf/table/ of Parquet files written by osf_snapshot.R build, or
+# else osf.rds
 read_osf <- function() {
+  path <- file.path(snapshot_dir, "osf", "table")
+  if (dir.exists(path) && length(list.files(path, "\\.parquet$"))) return(parquet_source(path, "osf", "osf"))
   path <- file.path(snapshot_dir, "osf", "osf.rds")
   if (!file.exists(path)) return(NULL)
-  as.data.frame(readRDS(path))
+  frame_source(as.data.frame(readRDS(path)))
 }
 
 # The fields of the OSF's columns: the API's item, or the template's question
@@ -304,47 +396,89 @@ write_part <- function(rows, path, rel, before) {
 
 private_entries <- old_private$registries %||% list()
 
-publish_registry <- function(x, registry) {
-  x <- x[!is.na(x$id) & !duplicated(x$id), , drop = FALSE]
-  parts <- split_private(x, questions)
-  x <- parts$public
-  for (col in setdiff(common, names(x))) x[[col]] <- NA
-  x <- x[, c(common, setdiff(names(x), common)), drop = FALSE]
-  len <- prefix_length(x$id, registry)
-  prefix <- substr(x$id, 1, len)
+# The most records read into memory at a time (a group of whole files)
+group_rows <- as.integer(Sys.getenv("SNAPSHOTS_GROUP_ROWS", "40000"))
+
+# Publishes one registry of a source, a group of files at a time; gives the
+# registry's manifest entry and the columns that have a value in some record
+publish_registry <- function(src, registry) {
+  ix <- src$index[src$index$registry %in% registry & !is.na(src$index$id), , drop = FALSE]
+  ids <- unique(ix$id)
+  len <- prefix_length(ids, registry)
+  prefix <- substr(ids, 1, len)
+  # groups of whole files, in the order of their names
+  counts <- table(prefix)
+  counts <- counts[sort(names(counts), method = "radix")]
+  group <- integer(length(counts))
+  g <- 1
+  size <- 0
+  for (k in seq_along(counts)) {
+    if (size > 0 && size + counts[[k]] > group_rows) { g <- g + 1; size <- 0 }
+    group[k] <- g
+    size <- size + counts[[k]]
+  }
+  names(group) <- names(counts)
   before <- old$registries[[registry]]$files %||% list()
   names(before) <- vapply(before, \(f) f$path, character(1))
-  files <- lapply(split(seq_len(nrow(x)), prefix), \(i) {
-    rel <- file.path("registries", registry, file_name(prefix[i[1]]))
-    write_part(x[i, , drop = FALSE], file.path(out_dir, rel), rel, before[[rel]])
-  })
-  files <- unname(files)
-  # files of numbers that are gone
-  now <- vapply(files, \(f) f$path, character(1))
-  unlink(file.path(out_dir, setdiff(names(before), now)))
-  # the private part, in files of the same names
-  p <- parts$private
-  p_prefix <- substr(p$id, 1, len)
   p_before <- private_entries[[registry]]$files %||% list()
   names(p_before) <- vapply(p_before, \(f) f$path, character(1))
-  p_files <- unname(lapply(split(seq_len(nrow(p)), p_prefix), \(i) {
-    rel <- file.path("registries_private", registry, file_name(p_prefix[i[1]]))
-    write_part(p[i, , drop = FALSE], file.path(private_dir, rel), rel, p_before[[rel]])
-  }))
-  p_now <- vapply(p_files, \(f) f$path, character(1))
-  unlink(file.path(private_dir, setdiff(names(p_before), p_now)))
-  private_entries[[registry]] <<- list(registry = registry, records = nrow(p), prefix_length = len, files = p_files)
-  log_line(registry, "-", nrow(p), "records with personal data kept apart; e-mail addresses masked in",
-           if (length(parts$masked)) paste(parts$masked, collapse = ", ") else "no column")
-  src <- unique(x$source)
-  log_line(registry, "-", nrow(x), "records in", length(files), "files, prefix length", len,
-           sprintf("(%.1f MB)", sum(vapply(files, \(f) f$bytes, numeric(1))) / 1e6))
+  files <- p_files <- list()
+  masked <- seen <- in_order <- src_keys <- character(0)
+  records <- private_records <- 0
+  dates <- character(0)
+  for (g in unique(group)) {
+    want <- ids[group[prefix] == g]
+    x <- src$rows(registry, want)
+    x <- x[x$registry %in% registry & !is.na(x$id) & x$id %in% want & !duplicated(x$id), , drop = FALSE]
+    seen <- union(seen, names(x)[!vapply(x, \(v) all(is.na(v)), logical(1))])
+    in_order <- union(in_order, names(x))
+    src_keys <- union(src_keys, unique(x$source))
+    dates <- c(dates, suppressWarnings(max(x$snapshot_date, na.rm = TRUE)))
+    parts <- split_private(x, questions)
+    rm(x)
+    x <- parts$public
+    for (col in setdiff(common, names(x))) x[[col]] <- NA
+    x <- x[, c(common, setdiff(names(x), common)), drop = FALSE]
+    x_prefix <- substr(x$id, 1, len)
+    files <- c(files, lapply(split(seq_len(nrow(x)), x_prefix), \(i) {
+      rel <- file.path("registries", registry, file_name(x_prefix[i[1]]))
+      write_part(x[i, , drop = FALSE], file.path(out_dir, rel), rel, before[[rel]])
+    }))
+    records <- records + nrow(x)
+    # the private part, in files of the same names; a file has the id, the
+    # columns about people, and the original text of the columns changed in
+    # its records
+    p <- parts$private
+    p_prefix <- substr(p$id, 1, len)
+    always <- setdiff(names(p), parts$masked)
+    p_files <- c(p_files, lapply(split(seq_len(nrow(p)), p_prefix), \(i) {
+      rows <- p[i, , drop = FALSE]
+      rows <- rows[, names(rows) %in% always | vapply(rows, \(v) !all(is.na(v)), logical(1)), drop = FALSE]
+      rel <- file.path("registries_private", registry, file_name(p_prefix[i[1]]))
+      write_part(rows, file.path(private_dir, rel), rel, p_before[[rel]])
+    }))
+    private_records <- private_records + nrow(p)
+    masked <- union(masked, parts$masked)
+    rm(x, p, parts)
+    invisible(gc(verbose = FALSE))
+  }
+  files <- unname(files)
+  p_files <- unname(p_files)
+  # files of numbers that are gone
+  unlink(file.path(out_dir, setdiff(names(before), vapply(files, \(f) f$path, character(1)))))
+  unlink(file.path(private_dir, setdiff(names(p_before), vapply(p_files, \(f) f$path, character(1)))))
+  private_entries[[registry]] <<- list(registry = registry, records = private_records, prefix_length = len, files = p_files)
+  log_line(registry, "-", private_records, "records with personal data kept apart; e-mail addresses masked in",
+           if (length(masked)) paste(masked, collapse = ", ") else "no column")
+  log_line(registry, "-", records, "records in", length(files), "files, prefix length", len,
+           sprintf("(%.1f MB, %d groups)", sum(vapply(files, \(f) f$bytes, numeric(1))) / 1e6, max(group)))
   name <- registries$name[match(registry, registries$registry)]
   if (is.na(name)) name <- unname(more_names[registry])
-  list(registry = registry, name = name,
-       sources = unname(lapply(src, \(s) c(key = s, sources[[s]]))),
-       snapshot_date = max(x$snapshot_date, na.rm = TRUE),
-       records = nrow(x), prefix_length = len, files = files)
+  list(entry = list(registry = registry, name = name,
+                    sources = unname(lapply(src_keys, \(s) c(key = s, sources[[s]]))),
+                    snapshot_date = max(dates, na.rm = TRUE),
+                    records = records, prefix_length = len, files = files),
+       columns = in_order[in_order %in% seen])
 }
 
 readers <- list(ctgov = read_ctgov, prospero = read_prospero, ictrp = read_ictrp, osf = read_osf)
@@ -361,19 +495,24 @@ published <- character(0)
 columns <- list()
 cw <- NULL
 for (s in names(readers)) {
-  x <- readers[[s]]()
-  if (is.null(x)) next
-  x[] <- lapply(x, \(v) if (inherits(v, c("POSIXct", "Date"))) format(v) else v)
-  here <- sort(unique(x$registry))
+  src <- readers[[s]]()
+  if (is.null(src)) next
+  here <- sort(unique(src$index$registry))
   if (any(here %in% published)) stop("registry in two sources: ", paste(intersect(here, published), collapse = ", "))
-  for (r in here) entries[[r]] <- publish_registry(x[x$registry == r, , drop = FALSE], r)
+  for (r in here) {
+    done <- publish_registry(src, r)
+    entries[[r]] <- done$entry
+    columns[[s]] <- union(columns[[s]], done$columns)
+  }
   published <- c(published, here)
-  columns[[s]] <- names(x)[!vapply(x, \(v) all(is.na(v)), logical(1))]
   # each number a record has in another registry (its secondary ids)
-  text <- \(v) if (is.null(v)) rep("", nrow(x)) else ifelse(is.na(v), "", v)
-  found <- numbers_in(paste(text(x[["secondary_ids"]]), text(x[["ids"]])))
+  ix <- src$index
+  text <- \(v) if (is.null(v)) rep("", nrow(ix)) else ifelse(is.na(v), "", v)
+  found <- numbers_in(paste(text(ix[["secondary_ids"]]), text(ix[["ids"]])))
   cw <- rbind(cw, data.frame(key = found$id, key_registry = found$registry,
-                             registry = x$registry[found$i], id = x$id[found$i]))
+                             registry = ix$registry[found$i], id = ix$id[found$i]))
+  rm(src, ix)
+  invisible(gc(verbose = FALSE))
 }
 if (!length(published)) stop("no tables to publish in ", snapshot_dir)
 log_line("published:", paste(published, collapse = ", "))

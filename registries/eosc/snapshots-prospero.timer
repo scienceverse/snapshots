@@ -1,0 +1,10 @@
+[Unit]
+Description=Monthly update of the prospero registry snapshot
+
+[Timer]
+OnCalendar=*-*-15 03:00:00 UTC
+Persistent=true
+Unit=snapshots-update@prospero.service
+
+[Install]
+WantedBy=timers.target

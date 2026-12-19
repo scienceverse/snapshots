@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily update of the databases snapshot (FLoRA), after FORRT's nightly build
+
+[Timer]
+OnCalendar=*-*-* 05:00:00 UTC
+Persistent=true
+Unit=snapshots-update@databases.service
+
+[Install]
+WantedBy=timers.target

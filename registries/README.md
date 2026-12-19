@@ -70,9 +70,11 @@ rewrites only the files whose records changed.
 **Columns.** Every registry's files start with the same columns: `id`,
 `registry`, `source`, `url`, `title`, `date_registered`, `date_start`,
 `registered_prospectively`, `days_registered_after_start`, `sample_size`,
-`primary_outcomes`, `secondary_outcomes`, `conditions`, `interventions`,
+`sample_size_text`, `primary_outcomes`, `secondary_outcomes`, `conditions`, `interventions`,
 `study_type`, `status`, `sponsor`, `countries`, `secondary_ids`,
 `date_last_update` and `snapshot_date` (empty where a source lacks the item).
+The sample size is a number in `sample_size` (where the registry gives one, or
+the answer is just a number) and the answer as written in `sample_size_text`.
 A source's other items follow. `fields.tsv` (metacheck's
 `prereg_registry_fields.tsv`) lists which item of each source fills which
 column.

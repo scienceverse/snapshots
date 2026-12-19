@@ -1,0 +1,187 @@
+#!/bin/bash
+# Update of one source of the registry snapshots, run on the EOSC computer
+# eosc-small by systemd timers (see the .timer files next to this script):
+#
+#   update.sh ctgov | ictrp | osf | prospero | databases
+#
+# Downloads what is new, builds the source's table, publishes it with
+# registries/publish.R into a copy of what is online, checks the files, and
+# uploads them to the four places that hold the snapshots:
+#   public:  GitHub scienceverse/snapshots, branch data   and  EOSC container metacheck
+#   private: GitHub scienceverse/snapshots-private, main  and  EOSC container metacheck-private
+# Personal contact information goes to the private places only. A failed step
+# stops the update; nothing is uploaded before every check has passed, and a
+# run started again goes on where the stored downloads end. One update runs at
+# a time; a second one waits for it.
+set -u
+SOURCE="${1:?which source: ctgov, ictrp, osf, prospero or databases}"
+case "$SOURCE" in ctgov|ictrp|osf|prospero|databases) ;; *) echo "unknown source $SOURCE"; exit 2 ;; esac
+WORK="$HOME/snapshots_work"
+CODE="$WORK/snapshots"            # snapshots main: publish.R, private.R, these scripts
+PUBLIC="$WORK/public"             # snapshots data: registries/ (git, shallow)
+PRIVATE="$WORK/private"           # snapshots-private main: registries_private/ (git)
+METACHECK="$HOME/metacheck"       # metacheck dev: the download scripts
+REMOTE="eosc-s3:metacheck"
+REMOTE_PRIVATE="eosc-s3:metacheck-private"
+EOSC_URL="https://s3.eu-1.iaas.open-science-cloud.ec.europa.eu/metacheck"
+GITHUB_RAW="https://raw.githubusercontent.com/scienceverse/snapshots"
+DAY="$(date -u +%F)"
+if [ "$SOURCE" = ctgov ]; then
+  DATA="$WORK/runs/ctgov-$(date -u +%Y-%m)"   # ClinicalTrials.gov is downloaded in full each month
+else
+  DATA="$WORK/data"                           # ICTRP, the OSF and PROSPERO add to their stored downloads
+fi
+LOG="$WORK/logs/$SOURCE-$(date -u +%Y-%m).log"
+mkdir -p "$DATA" "$WORK/logs"
+exec >>"$LOG" 2>&1
+exec 9>"$WORK/lock"; flock -w 43200 9 || { echo "$(date -u +%FT%TZ) waited 12 hours for another update"; exit 1; }
+
+say() { echo "$(date -u +%FT%TZ) $*"; }
+finish() { # $1 = OK or FAILED, $2 = what happened
+  say "$1: $2"
+  printf '%s %s %s update: %s\n' "$(date -u +%FT%TZ)" "$1" "$SOURCE" "$2" > "$WORK/last_$SOURCE.txt"
+  rclone copyto "$WORK/last_$SOURCE.txt" "$REMOTE/status/${SOURCE}_update.txt" || true
+  [ "$1" = OK ] && exit 0 || exit 1
+}
+step() { say "start: $1"; shift; "$@" || finish FAILED "step failed: $*"; }
+
+# A repository folder made equal to its branch on GitHub, with only the last
+# commit kept (the data are large and their history is on GitHub)
+fresh_copy() { # $1 = folder, $2 = branch
+  git -C "$1" fetch --depth 1 origin "$2" &&
+    git -C "$1" reset -q --hard FETCH_HEAD &&
+    git -C "$1" clean -qfdx &&
+    git -C "$1" reflog expire --expire=now --all &&
+    git -C "$1" gc -q --prune=now
+}
+
+# Commit and push what changed in a repository folder, in commits of at most
+# about 1 GB (GitHub refuses a push over 2 GB); the index files come last
+commit_in_parts() { # $1 = folder, $2 = branch, $3 = message
+  local dir="$1" branch="$2" msg="$3" part=1 size=0 f s
+  git -C "$dir" add -A
+  git -C "$dir" diff --cached --quiet && { say "nothing changed in $dir"; return 0; }
+  local files; files="$(git -C "$dir" diff --cached --name-only --no-renames --diff-filter=AM | grep -v -e 'manifest\.json$' -e 'fields\.tsv$')"
+  git -C "$dir" reset -q
+  local batch=()
+  push_batch() {
+    [ ${#batch[@]} -eq 0 ] && return 0
+    git -C "$dir" add -- "${batch[@]}" &&
+      git -C "$dir" commit -q -m "$msg (part $part)" &&
+      git -C "$dir" push -q origin "HEAD:$branch" || return 1
+    say "pushed part $part (${#batch[@]} files, $((size / 1048576)) MB) to $branch"
+    part=$((part + 1)); size=0; batch=()
+  }
+  for f in $files; do
+    s=$(stat -c %s "$dir/$f")
+    if [ $((size + s)) -gt 1000000000 ]; then push_batch || return 1; fi
+    batch+=("$f"); size=$((size + s))
+  done
+  push_batch || return 1
+  # deletions, the field list and the index files
+  git -C "$dir" add -A &&
+    { git -C "$dir" diff --cached --quiet || { git -C "$dir" commit -q -m "$msg" && git -C "$dir" push -q origin "HEAD:$branch"; }; } || return 1
+  say "pushed the index of $branch"
+}
+
+# Upload a folder to an EOSC container: data files, comparison, index file,
+# then removal of files no longer listed
+to_eosc() { # $1 = local folder, $2 = remote folder
+  rclone copy "$1" "$2" --exclude manifest.json --exclude '.git/**' --checksum --transfers 8 &&
+    rclone check "$1" "$2" --exclude manifest.json --exclude '.git/**' --one-way &&
+    rclone copyto "$1/manifest.json" "$2/manifest.json" &&
+    rclone sync "$1" "$2" --exclude '.git/**' --checksum
+}
+
+export METACHECK_SNAPSHOT_DIR="$DATA" SNAPSHOTS_OUT_DIR="$PUBLIC" SNAPSHOTS_PRIVATE_DIR="$PRIVATE" \
+  SNAPSHOTS_SOURCES="$SOURCE" METACHECK_PATH="$METACHECK"
+unset OSF_PAT GITHUB_PAT
+# earlier months' ClinicalTrials.gov downloads are not needed once a new month's
+# begins (the files made from them are online), and the disk is small
+[ "$SOURCE" = ctgov ] && find "$WORK/runs" -mindepth 1 -maxdepth 1 -type d -name 'ctgov-*' ! -path "$DATA" -exec rm -rf {} +
+free_kb() { df --output=avail -k "$WORK/" | tail -1; }
+say "update of $SOURCE begins; free disk: $(df -h --output=avail "$WORK/" | tail -1)"
+[ "$(free_kb)" -gt 2000000 ] || finish FAILED "less than 2 GB of free disk"
+
+# 0. the code
+step "code of the snapshots" git -C "$CODE" pull -q --ff-only
+git -C "$METACHECK" pull -q --ff-only || say "metacheck's code could not be updated; the copy that is here is used"
+cd "$METACHECK" || finish FAILED "no metacheck folder"
+CHECKS="$CODE/registries/eosc/checks.R"
+
+# The databases other than the registries (databases/publish.R: FLoRA): a new
+# version from the source when there is one, then the public places only (they
+# hold no personal information). Uploads and checks run also without a new
+# version, so a place that missed the last upload gets it now.
+if [ "$SOURCE" = databases ]; then
+  step "copy of the public files" fresh_copy "$PUBLIC" data
+  step "databases" Rscript "$CODE/databases/publish.R"
+  SUMMARY="$(cat "$DATA/summary_databases.txt" 2>/dev/null)"
+  step "public files to GitHub" commit_in_parts "$PUBLIC" data "Data: databases update of $DAY ($SUMMARY)"
+  COMMIT="$(git -C "$PUBLIC" rev-parse HEAD)"
+  step "public files to the EOSC" to_eosc "$PUBLIC/databases" "$REMOTE/databases"
+  step "files at the EOSC" Rscript "$CODE/databases/publish.R" online "$EOSC_URL"
+  step "files at GitHub" Rscript "$CODE/databases/publish.R" online "$GITHUB_RAW/$COMMIT"
+  fresh_copy "$PUBLIC" data || true
+  finish OK "$SUMMARY"
+fi
+
+# 1. the download and the table; SNAPSHOTS_PUBLISH_ONLY=1 skips both and
+# publishes the table that is there (built elsewhere, or after a failed upload)
+if [ "${SNAPSHOTS_PUBLISH_ONLY:-}" = 1 ]; then
+  say "download and table skipped (SNAPSHOTS_PUBLISH_ONLY=1)"
+else
+case "$SOURCE" in
+  ctgov)
+    step "download" Rscript data-raw/ctgov_snapshot.R fetch
+    step "check of the download" Rscript "$CHECKS" ctgov fetch
+    if [ ! -f "$DATA/ctgov/ctgov.parquet" ] || [ -n "$(find "$DATA/ctgov/raw" -newer "$DATA/ctgov/ctgov.parquet" -name 'page_*' | head -1)" ]; then
+      step "table" Rscript data-raw/ctgov_snapshot.R build
+    fi ;;
+  ictrp)
+    step "download of the last 90 days" Rscript data-raw/ictrp_snapshot.R update
+    step "download of days not covered" Rscript data-raw/ictrp_snapshot.R gaps
+    step "table" env ICTRP_PARQUET_ONLY=1 Rscript data-raw/ictrp_snapshot.R build ;;
+  osf)
+    step "download of new registrations" Rscript data-raw/osf_snapshot.R update
+    step "templates" Rscript data-raw/osf_snapshot.R templates
+    step "long contributor lists" Rscript data-raw/osf_snapshot.R contributors
+    step "table" Rscript data-raw/osf_snapshot.R build ;;
+  prospero)
+    # new reviews only: a review already stored is not fetched again for a new version
+    step "list of reviews" Rscript data-raw/prospero_snapshot.R list
+    step "download of new reviews" Rscript data-raw/prospero_snapshot.R fetch
+    # the build keeps parts of 5,000 records by their place in the file list;
+    # new records change those places, so the parts of the last build are made anew
+    rm -rf "$DATA/prospero/build_parts"
+    step "table" env METACHECK_BUILD_CORES=2 Rscript data-raw/prospero_snapshot.R build ;;
+esac
+fi
+
+# 2. what is online now, then the new files next to it
+step "copy of the public files" fresh_copy "$PUBLIC" data
+step "copy of the private files" fresh_copy "$PRIVATE" main
+cp "$PUBLIC/registries/manifest.json" "$DATA/manifest_before.json" || finish FAILED "no public index file"
+# without the private index file the other registries' private files would be dropped
+[ -f "$PRIVATE/registries_private/manifest.json" ] || finish FAILED "no private index file"
+step "files" Rscript "$CODE/registries/publish.R"
+step "check of the files" Rscript "$CHECKS" "$SOURCE" files
+SUMMARY="$(cat "$DATA/summary_$SOURCE.txt" 2>/dev/null)"
+
+# 3. upload: private first, then public; GitHub, then the EOSC
+step "private files to GitHub" commit_in_parts "$PRIVATE" main "Private part: $SOURCE update of $DAY"
+step "private files to the EOSC" to_eosc "$PRIVATE/registries_private" "$REMOTE_PRIVATE/registries_private"
+step "public files to GitHub" commit_in_parts "$PUBLIC" data "Data: $SOURCE update of $DAY ($SUMMARY)"
+COMMIT="$(git -C "$PUBLIC" rev-parse HEAD)"
+step "public files to the EOSC" to_eosc "$PUBLIC/registries" "$REMOTE/registries"
+
+# 4. both public addresses give the new records (GitHub by commit, which is not cached)
+step "lookups at the EOSC" Rscript "$CHECKS" "$SOURCE" online "$EOSC_URL"
+step "lookups at GitHub" Rscript "$CHECKS" "$SOURCE" online "$GITHUB_RAW/$COMMIT"
+
+# 5. tidy up: the history the pushes left here
+fresh_copy "$PUBLIC" data || true
+fresh_copy "$PRIVATE" main || true
+WARN=""
+[ "$(free_kb)" -gt 5000000 ] || WARN="; WARNING: less than 5 GB of free disk"
+finish OK "$SUMMARY; free disk: $(df -h --output=avail "$WORK/" | tail -1 | tr -d ' ')$WARN"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly update of the osf registry snapshot
+
+[Timer]
+OnCalendar=Thu *-*-* 03:00:00 UTC
+Persistent=true
+Unit=snapshots-update@osf.service
+
+[Install]
+WantedBy=timers.target

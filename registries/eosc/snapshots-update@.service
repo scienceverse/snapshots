@@ -1,0 +1,10 @@
+[Unit]
+Description=Update of the %i registry snapshot (registries/eosc/update.sh)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+TimeoutStartSec=infinity
+ExecStart=/home/ubuntu/snapshots_work/snapshots/registries/eosc/update.sh %i

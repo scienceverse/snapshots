@@ -1,0 +1,10 @@
+[Unit]
+Description=Monthly update of the ctgov registry snapshot
+
+[Timer]
+OnCalendar=*-*-02 03:00:00 UTC
+Persistent=true
+Unit=snapshots-update@ctgov.service
+
+[Install]
+WantedBy=timers.target
