@@ -1,0 +1,656 @@
+registry	format	path	label	field	type	notes
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.identificationModule.nctId	NCT Number	id	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.identificationModule.briefTitle	Brief Title	title	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.identificationModule.officialTitle	Official Title	official_title	character	required for studies starting from 18 January 2017
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.identificationModule.acronym	Acronym	acronym	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.identificationModule.secondaryIdInfos[].id	Secondary IDs	secondary_ids	character	other numbers of the study, such as its EudraCT, CTIS or ISRCTN number
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.sponsorCollaboratorsModule.leadSponsor.name	Sponsor	sponsor	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.statusModule.overallStatus	Overall Recruitment Status	status	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.statusModule.studyFirstSubmitDate	Study First Submitted Date	date_registered	character	the date the registration was first submitted
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.statusModule.studyFirstPostDateStruct.date	First Posted	date_first_posted	character	the date the registration was first public, after ClinicalTrials.gov's review
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.statusModule.startDateStruct.date	Study Start Date	date_start	character	the date the first participant was enrolled; often a month only (2019-02)
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.statusModule.startDateStruct.type	Study Start Date type	date_start_type	character	ACTUAL, or ESTIMATED for a study that had not started when the record was last updated
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.statusModule.primaryCompletionDateStruct.date	Primary Completion Date	date_primary_completion	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.statusModule.completionDateStruct.date	Study Completion Date	date_completion	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.statusModule.lastUpdateSubmitDate	Last Update Submitted Date	date_last_update	character	a record changed after the study started may differ from what was registered
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.descriptionModule.briefSummary	Brief Summary	description	character	asked to include a brief statement of the study's hypothesis
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.descriptionModule.detailedDescription	Detailed Description	description_detailed	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)		(no item)	research_questions	character	ClinicalTrials.gov has no item for the hypothesis; the brief summary may state it
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.conditionsModule.conditions[]	Conditions	conditions	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.conditionsModule.keywords[]	Keywords	keywords	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.designModule.studyType	Study Type	study_type	character	INTERVENTIONAL, OBSERVATIONAL or EXPANDED_ACCESS
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.designModule.phases[]	Study Phase	phases	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.designModule.designInfo.primaryPurpose	Primary Purpose	primary_purpose	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.designModule.designInfo.allocation	Allocation	randomization	character	RANDOMIZED, NON_RANDOMIZED or NA
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.designModule.designInfo.interventionModel	Interventional Study Model	design_model	character	PARALLEL, CROSSOVER, FACTORIAL, ...
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.designModule.designInfo.observationalModel	Observational Study Model	design_model_observational	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.designModule.designInfo.maskingInfo.masking	Masking	blinding	character	NONE, SINGLE, DOUBLE, TRIPLE or QUADRUPLE
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.designModule.designInfo.maskingInfo.whoMasked[]	Masking roles	blinding_who	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.designModule.enrollmentInfo.count	Enrollment	sample_size	integer	the planned number while sample_size_type is ESTIMATED, the number enrolled once it is ACTUAL
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.designModule.enrollmentInfo.type	Enrollment type	sample_size_type	character	ESTIMATED (earlier: Anticipated) or ACTUAL
+ctgov	ClinicalTrials.gov API v2 (2024-)		(no item)	sample_size_rationale	character	no item; may be in the protocol or statistical analysis plan
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.armsInterventionsModule.armGroups[].label	Arm Title	arms	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.armsInterventionsModule.interventions[].name	Intervention Name	interventions	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.armsInterventionsModule.interventions[].type	Intervention Type	intervention_types	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.outcomesModule.primaryOutcomes[].measure	Primary Outcome Measure: Title	primary_outcomes	character	one line per outcome
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.outcomesModule.primaryOutcomes[].timeFrame	Primary Outcome Measure: Time Frame	primary_outcomes_time_frame	character	one line per outcome; a time frame left empty gives no line
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.outcomesModule.primaryOutcomes[].description	Primary Outcome Measure: Description	primary_outcomes_description	character	one line per outcome; a description left empty gives no line
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.outcomesModule.secondaryOutcomes[].measure	Secondary Outcome Measure: Title	secondary_outcomes	character	one line per outcome
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.outcomesModule.secondaryOutcomes[].timeFrame	Secondary Outcome Measure: Time Frame	secondary_outcomes_time_frame	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.outcomesModule.otherOutcomes[].measure	Other Pre-specified Outcome Measures	other_outcomes	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.eligibilityModule.eligibilityCriteria	Eligibility Criteria	eligibility_criteria	character	the inclusion and exclusion criteria for participants (not for data)
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.eligibilityModule.sex	Sex	eligibility_sex	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.eligibilityModule.minimumAge	Minimum Age	eligibility_minimum_age	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.eligibilityModule.maximumAge	Maximum Age	eligibility_maximum_age	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.eligibilityModule.healthyVolunteers	Accepts Healthy Volunteers	eligibility_healthy_volunteers	logical	
+ctgov	ClinicalTrials.gov API v2 (2024-)		(no item)	statistical_tests	character	no item; the analysis plan is in the protocol or statistical analysis plan, when uploaded (documents)
+ctgov	ClinicalTrials.gov API v2 (2024-)	documentSection.largeDocumentModule.largeDocs[].label	Document Upload	documents	character	uploaded protocol, statistical analysis plan or consent form
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.ipdSharingStatementModule.ipdSharing	Plan to Share IPD	data_sharing	character	YES, NO or UNDECIDED
+ctgov	ClinicalTrials.gov API v2 (2024-)	protocolSection.ipdSharingStatementModule.description	IPD Sharing Plan Description	data_sharing_description	character	
+ctgov	ClinicalTrials.gov API v2 (2024-)		Human Subjects Review	ethics_approval	character	entered in the registration, but not made public
+ctgov	ClinicalTrials.gov API v2 (2024-)	hasResults	(results posted)	has_results	logical	
+prospero	PROSPERO record (2025-)	TemplateTitle	Review title	title	character	
+prospero	PROSPERO record (2025-)	record.TemplateVariantCaption	Review type	study_type	character	systematic review of interventions, of diagnostic accuracy, ...
+prospero	PROSPERO record (2025-)	TemplateReviewQuestion	Review objectives	research_questions	character	
+prospero	PROSPERO record (2025-)	TemplateKeywords	Keywords	keywords	character	
+prospero	PROSPERO record (2025-)	TemplateSearches	Searches	searches	character	the sources searched and the dates
+prospero	PROSPERO record (2025-)	TemplateStudyDesign	Study design	eligibility_study_designs	character	the designs of the studies included
+prospero	PROSPERO record (2025-)	TemplateCondition	Condition or domain being studied	conditions	character	
+prospero	PROSPERO record (2025-)	TemplatePopulation	Population	eligibility_population	character	
+prospero	PROSPERO record (2025-)	TemplateIntervention	Intervention(s) or exposure(s)	interventions	character	
+prospero	PROSPERO record (2025-)	TemplateComparator	Comparator(s) or control(s)	comparators	character	
+prospero	PROSPERO record (2025-)	TemplateContext	Context	eligibility_context	character	
+prospero	PROSPERO record (2025-)	TemplateOutcomesMain	Main outcomes	primary_outcomes	character	
+prospero	PROSPERO record (2025-)	TemplateOutcomesAdditional	Additional outcomes	secondary_outcomes	character	
+prospero	PROSPERO record (2025-)	TemplateDataExtractionLegacy	Data extraction (selection and coding)	data_extraction	character	
+prospero	PROSPERO record (2025-)	TemplateRiskOfBiasLegacy	Risk of bias (quality) assessment	risk_of_bias	character	
+prospero	PROSPERO record (2025-)	TemplateDataSynthesisLegacy	Strategy for data synthesis	statistical_tests	character	the planned synthesis (meta-analysis model, heterogeneity, ...)
+prospero	PROSPERO record (2025-)	TemplateSubgroups	Analysis of subgroups or subsets	subgroup_analyses	character	
+prospero	PROSPERO record (2025-)	TemplateFunding	Funding source	funding	character	
+prospero	PROSPERO record (2025-)	TemplateConflict	Review conflict of interest	conflicts_of_interest	character	
+prospero	PROSPERO record (2025-)	TemplateCountry	Country	country	character	
+prospero	PROSPERO record (2025-)	TemplateReviewTimeline	Review timeline	review_timeline	character	"Start date: 02 May 2016. End date: 31 August 2018"; read into date_start and date_end
+prospero	PROSPERO record (2025-)	TemplateFirstSubmitted	Date of first submission to PROSPERO	date_registered	character	read as a date (2018-02-12); in some older records it is later than the date of registration, which is then taken
+prospero	PROSPERO record (2025-)	TemplateFirstPublished	Date of registration in PROSPERO	date_first_posted	character	read as a date (2018-02-14)
+prospero	PROSPERO record (2025-)	TemplateReviewStage	Stage of the review at this submission	review_stage	character	which stages had started or were completed when the version was submitted
+prospero	PROSPERO record (2025-)	TemplateReviewPublication	Publication of review results	review_publication	character	
+prospero	PROSPERO record (2025-)	TemplateRevisionNote	Revision note	revision_note	character	why the record was changed
+prospero	PROSPERO record (2025-)	TemplateOtherRegDetails	Other registration details	other_registration	character	
+prospero	PROSPERO record (2025-)	TemplateMeSH	Medical Subject Headings	mesh	character	
+prospero	PROSPERO record (2025-)		(no item)	sample_size	character	no item; the number of studies is not planned
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	TrialID	Main ID	id	character	the id in ICTRP's form (JPRN-UMIN000012345)
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Source_Register	Source register	source_register	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	web_address	Web address	registry_url	character	the record on the registry's own site
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Public_title	Public title	title	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Scientific_title	Scientific title	scientific_title	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Acronym	Acronym	acronym	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Date_registration3	Date of registration	date_registered	character	yyyymmdd; Date_registration in the registry's own form
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Date_enrollement	Date of first enrolment	date_start	character	in the registry's own form (five forms of date)
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Prospective_registration	Prospective registration	prospective_who	character	WHO's own judgement (Yes/No)
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Recruitment_Status	Recruitment status	status	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Primary_sponsor	Primary sponsor	sponsor	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Source_Support	Source(s) of monetary support	funding	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Secondary_ID	Secondary ID(s)	secondary_ids	character	ids of the same trial in other registries
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Target_size	Target sample size	sample_size	integer	the first number
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Study_type	Study type	study_type	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Study_design	Study design	design	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Phase	Phase	phase	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Countries	Countries of recruitment	countries	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Condition	Health condition(s) or problem(s) studied	conditions	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Intervention	Intervention(s)	interventions	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Inclusion_Criteria	Inclusion criteria	eligibility_criteria	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Exclusion_Criteria	Exclusion criteria	exclusion_criteria	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Primary_outcome	Primary outcome(s)	primary_outcomes	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Secondary_outcome	Key secondary outcomes	secondary_outcomes	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Ethics_review_status	Ethics review	ethics_approval	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Ethics_review_approval_date	Ethics approval date	ethics_approval_date	character	
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Last_Refreshed_on	Last refreshed on	date_last_update	character	when ICTRP last read the registry's record
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)	Export_date	Export date	date_processed	character	when the snapshot was exported (WHO's terms ask to show it)
+ictrp	WHO ICTRP XML export (Trial Registration Data Set)		(no item)	changed_since_registration	character	ICTRP gives the current version only
+osf	OSF API v2	attributes.registration_supplement		template_name		
+osf	OSF API v2	attributes.title		title		
+osf	OSF API v2	id		id		
+osf	OSF API v2	attributes.date_created		date_created		
+osf	OSF API v2	attributes.date_modified		date_modified		
+osf	OSF API v2	attributes.date_registered		date_registered		
+osf	OSF API v2	attributes.embargo_end_date		embargo_end_date		
+osf	OSF API v2	attributes.ia_url		ia_url		
+osf	OSF API v2	attributes.registration_responses		research_questions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		study_type		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		blinding		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		study_design_overview		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		randomization		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		existing_data		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_collection_procedures		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		sample_size_rationale		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		stopping_rule		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		manipulated_variables		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		measured_variables		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		indices		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		statistical_tests		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		inference_criteria		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_exclusion_criteria		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		missing_data_handling		the answers to the questions metacheck reads into this field
+osf	OSF API v2	links.html		url		
+osf	OSF API v2	attributes.registration_responses		sample_size_text		the full answer about the sample size
+osf	OSF API v2	attributes.registration_responses		description		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.withdrawn, attributes.embargoed		status		
+osf	OSF API v2	attributes.date_modified		date_last_update		
+osf	OSF API v2	attributes.date_withdrawn		date_withdrawn		
+osf	OSF API v2	attributes.withdrawal_justification		withdrawal_justification		
+osf	OSF API v2	attributes.description		osf_description		
+osf	OSF API v2	attributes.category		osf_category		
+osf	OSF API v2	attributes.tags		tags		
+osf	OSF API v2	attributes.subjects		subjects		
+osf	OSF API v2	attributes.article_doi		article_doi		
+osf	OSF API v2	embeds.identifiers.data.attributes.value		doi		empty where the OSF gives none (10.17605/OSF.IO/<id> does not exist then)
+osf	OSF API v2	relationships.license.data.id		license		
+osf	OSF API v2	attributes.node_license.year		license_year		
+osf	OSF API v2	relationships.region.data.id		storage_region		
+osf	OSF API v2	relationships.original_response.data.id		original_response_id		
+osf	OSF API v2	relationships.latest_response.data.id		latest_response_id		
+osf	OSF API v2	relationships.registered_from.data.id		registered_from		
+osf	OSF API v2	relationships.root.data.id		root_id		
+osf	OSF API v2	relationships.parent.data.id		parent_id		
+osf	OSF API v2	relationships.provider.data.id		provider		
+osf	OSF API v2	relationships.registration_schema.data.id		template_id		
+osf	OSF API v2	attributes.has_data		has_data		
+osf	OSF API v2	attributes.has_materials		has_materials		
+osf	OSF API v2	attributes.has_analytic_code		has_analytic_code		
+osf	OSF API v2	attributes.has_papers		has_papers		
+osf	OSF API v2	attributes.has_supplements		has_supplements		
+osf	OSF API v2	attributes.registration_responses		responses_json		every answer as given, under the template's own question keys; their wording is in osf_questions.parquet, by template_id and key (for a key such as 131-76, the part after the dash)
+osf	OSF API v2	attributes.registered_meta		registered_meta_json		the answers of which the OSF's older form has text that responses_json does not have
+osf	OSF API v2	attributes.registration_responses		type_of_review		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		review_stages		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		current_review_stage		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		start_date		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		end_date		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		secondary_research_question_s		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		dependent_variable_s_outcome_s_main_variables		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		independent_variable_s_intervention_s_treatment_s		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		additional_variable_s_covariate_s		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		software		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		funding		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		conflicts_of_interest		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		overlapping_authorships		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		databases		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		interfaces		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		grey_literature		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		query_strings		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		search_validation_procedure		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		other_search_strategies		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		procedures_to_contact_authors		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		results_of_contacting_authors		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		search_expiration_and_repetition		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		search_strategy_justification		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		miscellaneous_search_strategy_details		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		screening_stages		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		screened_fields_blinding		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		used_exclusion_criteria		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		screener_instructions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		screening_reliability		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		screening_reconciliation_procedure		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		screening_procedure_justification		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_management_and_sharing		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		miscellaneous_screening_details		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		entities_to_extract		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		extraction_stages		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		extractor_instructions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		extractor_masking		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		extraction_reliability		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		extraction_reconciliation_procedure		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		extraction_procedure_justification		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		miscellaneous_extraction_details		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		transformations		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_validation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		quality_assessment		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		synthesis_plan		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		criteria_for_conclusions_inference_criteria		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		synthesist_blinding		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		synthesis_reliability		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		synthesis_reconciliation_procedure		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		publication_bias_analyses		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		sensitivity_analyses_robustness_checks		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		synthesis_procedure_justification		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		synthesis_data_management_and_sharing		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		miscellaneous_synthesis_details		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q5		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		existing_data_explanation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		exploratory_analyses		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		additional_comments		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_collection_started		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		design_dependent_variables		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		outliers_and_exclusions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		type_of_project		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		research_aims		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q2		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		anticipated_duration		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		sampling_and_case_selection_strategy		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_source_s_and_data_type_s		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_collection_methods		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q9		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_analysis_approach		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_analysis_process		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		credibility_strategies		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q14		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q15		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		datasets_used		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_availability		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_access		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		access_date		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_collection_procedures_documentation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		prior_publication_dissemination		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		prior_knowledge		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		sample_size		only when the whole answer is a number
+osf	OSF API v2			listed_by_osf		FALSE: only in a download of May 2024, no longer listed by the OSF
+osf	OSF API v2	attributes.registration_responses		data_identifiers		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		codebook		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		unit_of_analysis		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		statistical_outliers		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		sampling_weights		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		effect_size		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		statistical_power		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		assumption_violation_model_non_convergence		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		reliability_and_robustness_testing		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_collection_status		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_access_status		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q9a		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		a_hypotheses		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		interaction_efforts		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		manipulations		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		complex_interactions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		rationales_or_theoretical_frameworks		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		outcomes_from_multiple_predictions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		design_independent_variables		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		third_variables		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		pre_selection_rules		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_collection_termination		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		exclusion_criteria		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		procedure		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		relevant_variables		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		variable_roles		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		covariate_rationale		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		other_techniques		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_observation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		start_and_end_dates		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		in_principle_acceptance		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		journal_title		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		date_of_in_principle_acceptance		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		attach_manuscript		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		reliability_criteria		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		published_documentation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		server_url_endpoint		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		list_of_services		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		financial_or_institutional_support		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		key_publications		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		services_on_this_platform		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		manipulated_variables_documentation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_type_requested		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		by_submitting_the_registration_to_the_gfs_registry_i_consent_to_communications_from_the_gfs_registry_operators		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		by_submitting_this_registration_to_the_gfs_registry_i_confirm_my_agreement_with_the_data_request_agreements_found_in_this_list		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		i_will_use_these_data_to_test_for_my_preregistered_hypotheses_only_until_these_data_are_publicly_available_on_the_open_science_framework_i_will_return_to_the_open_science_framework_and_preregister_any_additional_hypotheses		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		in_order_to_request_future_waves_of_data_i_will_be_required_to_report_certain_outcomes_from_my_previous_data_use_including_but_not_limited_to_derived_data_analysis_code_doi_links_to_publications_links_to_preprints		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		except_when_not_possible_i_will_post_preprints_to_the_appropriate_or_relevant_preprint_server_e_g_socarxiv_medrxiv_biorxiv_and_psyarxiv		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		i_will_cite_the_gfs_dataset_hosted_on_the_open_science_framework_osf_https_doi_org_10_17605_osf_io_3jtz8_in_any_publications_including_but_not_limited_to_peer_reviewed_journal_publications_preprints_preregistration_media_articles_blog_articles_etc_in_a_format_that_includes_the_gfs_project_doi_https_doi_org_10_17605_osf_io_3jtz8		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		i_agree_to_be_contacted_about_participating_in_a_survey_about_my_experience_with_the_gfs_project		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		comparative_data_downloads		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		comparative_data_description		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		registered_report		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		dataset_access_logs		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_access_logs		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		comparative_data_availability		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		comparative_data_access		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		comparative_data_collection_information		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		comparative_data_codebook		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		scale_index_aggregation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		units_of_analysis		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		exploratory_unplanned_tests		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_request		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		datasets_requested_region		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		assumptions_of_analysis		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		power_analysis_file		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		service_version		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		link_to_version		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		list_of_platforms		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		codebook_documentation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		the_replication_effect_size_is		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		i_judge_the_replication_to_be_a_n		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		i_judge_it_so_because		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		multiple_testing_correction		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		attach_any_supporting_documents		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		other_comments		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		other_information		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		upload_the_data_request_form_output_pdf_file_here		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		replication_importance		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		confidence_interval		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		original_study_conducted		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		region		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		original_sample_size		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		original_data_collection		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		original_materials_available		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		assumptions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_collection_location		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		knowledge_of_experimental_condition		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		knowledge_of_hypotheses		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		sample_size_target		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		instruction_similarities		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		measure_similarities		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		stimuli_similarities		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		procedure_similarities		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		location_similarities		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		remuneration_similarities		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		participant_similarities		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		difference_influencing_effects		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		analysis_plan		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		successful_replication		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		platform		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		formal_maintainers		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		publications_where_this_platform_was_used		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		related_initiatives		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		links_to_ogc_or_other_standards		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		project_status		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		funding_source_s		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_source_s		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		study_period_s		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		study_population		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		cohort_entry_index_date		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		specific_inclusion_criteria		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		intervention		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		comparator		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		outcome_s		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		patient_characteristics_to_be_used_in_the_analysis		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		patient_subgroups		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		follow_up_definition		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_handling_attestation_at_time_of_registration		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_handling		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		upload_protocol_document		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		longitudinal_approach		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item1		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item2		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item3		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item4		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item5		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item6		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item7		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item8		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item9		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item10		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item11		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item12		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item13		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item14		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item17		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item18		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item19		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item20		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item21		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item22		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item23		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item24		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item25		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item26		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item27		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		a_successful_replication_is_defined_as		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		registered_report_journal		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		registered_report_in_principle_acceptance_date		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		manuscript		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		sensitive_data		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		ethical_approval_e_g_an_institutional_review_board_irb_approval_number		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		hypotheses_interactions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		manipulation_checks		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		theoretical_rationale		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		design_covariates_moderators		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		fail_safe_exclusion_levels		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		rationale_covariate		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		variables_roles_in_analyses		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		assumptions_and_contingencies		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_looked		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q25		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item29		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		the_effect_size_of_the_replication_is		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item31		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item35		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item36		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		item37		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		files_related_to_analysis		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		schema_diagram		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		publications_service_was_used		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		service_available_on		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		ethical_approval_e_g_an_institutional_review_board_irb_approval_letter_and_protocol_sensitive_data_requests_only		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		wave_1_preregistrations		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		future_compliance		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		future_publications		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		unpublished_research		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		in_order_to_request_future_waves_of_data_i_will_be_required_to_report_on_my_progress_toward_certain_outcomes_from_my_previous_data_use_including_but_not_limited_to_derived_data_analysis_code_doi_links_to_publications_links_to_preprints		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		except_when_not_possible_e_g_journal_prohibits_preprints_i_will_post_preprints_to_the_appropriate_or_relevant_preprint_server_e_g_socarxiv_medrxiv_biorxiv_and_psyarxiv		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		prior_preregistrations		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		finally		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_assets		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		rights_to_share_data_files		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		sensitive_data_or_personal_identifying_information_removed		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		programs_and_or_software_required_to_open_data_files_or_supporting_documentation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_as_a_part_of_a_data_management_and_sharing_plan		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_referenced_in_a_paper_or_other_type_of_public_report		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		paper_or_public_report_doi		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		methods_for_collecting_and_preparing_data		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		doi_to_preregistration_protocol_or_method_used_for_preparing_the_data		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		codebook_data_dictionary_or_data_documentation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		submission_type		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		short_title		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		abstract		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		keywords		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		previous_interactions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		cover_letter		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		manuscript_file		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		supplementary_information		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		field		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		does_your_research_involve_human_subjects_animals_or_field_studies		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		funding_statement		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		conflict_of_interest_statement		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		study_registration		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		materials		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		code		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		dual_submission		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		ethics_compliance		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		cc_by_license_agreement		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		publish_before_review_consent		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		third_party_peer_review_consent		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		evaluation_publication_consent		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		internal_administrative_research		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		disclosure_of_prior_access_to_gfs_data		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		date_of_prior_access		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		non_compliance		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		additional_documents		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		past_datasets		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		interaction_effects		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		primary_dataset		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		ethical_review_approval_number		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		ethical_approval_approval_letter_and_protocol_sensitive_data_requests_only		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		specialized_datasets		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		upload_any_files_or_supporting_materials		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_management_and_sharing_plan		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		additional_software_or_code_needed_to_work_with_the_data		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		bias_control_statement_research_plan_only		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		study_design_template		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		response_to_evaluations		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		additional_files_optional		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		revised_manuscript_marked_up_copy_file		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		factors_in_the_data_generating_mechanism		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		factor_level_combinations_and_number_of_conditions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		estimands_or_targets_of_interest		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		included_methods_and_extracted_quantities		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		handling_monte_carlo_uncertainty		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		number_of_simulation_repetitions_per_condition		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		interpretation_of_performance_measures		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		statistical_software_and_packages		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		planned_computational_environment		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		reproducibility_measures		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		additional_notes_for_preregistration		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		specification_of_data_generating_parameters		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		factor_values_and_additional_simulation_settings		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		performance_measures		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		title_of_study		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		acknowledgements		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q6		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q8		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q10		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		date_of_start_of_study		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q13		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		background_and_explanation_of_rationale		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q16		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q17		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q20		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q22		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		date_of_irb_approval		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q26		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q28		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q30		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		keywords_for_methodology		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		keywords_for_policy		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		certification		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		confirmation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		additional_documentation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		other_description_of_registration_timing		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		country		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		sample_size_of_units		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		irb_number		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		third_party_implementer_information		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		ethics_statement		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		scope_condition_cases		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		variable_specification		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		measurement_and_data		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		prediction_accuracy		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		confidence_levels		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		independent_variable_deviations		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		moderating_variable_deviations		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		alternative_baselines		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		predictions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		update_criteria		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		acknowledgments		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		references		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		additional_files		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		other_irb_information		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		jel_classification_s		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		reporting_checklist		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		foreknowledge_of_data_or_evidence		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		explanation_of_foreknowledge_and_managing_unintended_influences		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		intention_for_causal_interpretation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		additional_blinding_during_research_or_analysis		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		variable_relationships		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		data_collection_procedures_file_upload		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		statistical_models_file_upload		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		stimuli		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		experimental_design		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		manipulation_check		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		participant_recruitment_procedure		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		rationale_for_number_of_trials		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		amplifier		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		electrode_cap		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		pre_amplifiers		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		number_and_location		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		electrode_material		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		conductive_medium		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		montage		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		online_reference_and_ground_placement		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		impedance_level		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		sampling_rate_and_filter_settings		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		local_power_line_frequency		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		additional_equipment		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		order_of_preprocessing_steps		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		programs_toolboxes_and_packages		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		preprocessing_pipeline		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		recording_software		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		recording_file_format		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		channels_imported		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		resampling		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		re_referencing		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		channels_to_reference		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		filters_applied		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		filtered_data_process		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		noisy_channel_detection		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		channel_interpolation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		artifact_rejection_stage		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		rejection_method		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		rejection_criteria_parameters		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		artifact_correction_approach		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		epoching_plan		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		baseline_correction		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		erp_averaging_method		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		exploring_your_data		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		screen_type		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		distance_and_constraints		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		measured_variables_file_upload		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		indices_file_upload		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		supplementary_materials		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		prior_wave_1_and_2_preregistrations		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		comparative_datasets		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		stimuli_description		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		inter_trial_interval		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		eye_tracker_type		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		display_screen_size		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		head_movement_restrictions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		lighting_conditions		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		immediate_surroundings		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		calibration_points		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		area_of_interest_design		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		size_of_aois		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		distance_between_and_placement_of_aois		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		eye_tracking_processing_algorithm		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		minimal_fixation_duration		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		upper_velocity_threshold		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		gap_fill_in_functions_or_noise_reduction_algorithms		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		eye_s_analyzed		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		sensitive_dataset		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		pupil_dilation_processing		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		validations_of_eye_tracking_data_collection_and_processing		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		manipulated_variables_file_upload		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		provide_a_narrative_summary_of_what_is_contained_in_this_registration_or_how_it_differs_from_prior_registrations_if_this_project_contains_documents_for_a_preregistration_please_note_that_here		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		add_supplemental_files_or_additional_information		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		function_and_algorithms_file_upload		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		looked		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		datacompletion		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		comments		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		follow_up_analyses		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		additional_analyses		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		project_dates_start_end		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q3		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q7		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		egap_registration_id		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		timestamp_of_original_registration		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		anonymous_documentation		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		gate_date		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		other_power_analysis_information		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		other_renumeration_information		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		declaredesign		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		other_publication_agreement_information		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		study_registration_link		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		hypothesis_capability_registration		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		results_summary		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		study_preregistration_link		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		preregistration_link		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		testbed_used		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		dataset_used		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		results_registration		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		hypothesis_capability_preregistration		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		extraction_date		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		duration_of_treatment		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q19		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		primary_outcomes		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		total_number_of_students		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		character_strengths		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		study_grade_assignment		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		school_stratum_assignment		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		piloting_experience		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		pilot_goals		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		pilot_hypotheses		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q12		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		changes_based_on_piloting		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		q11		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		describe_your_exploratory_research_questions_and_the_theory_or_the_results_to_date_that_lead_you_to_them		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		briefly_describe_your_familiarity_or_knowledge_of_the_data_that_you_renalyzed		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		attach_a_file_that_describes_your_analysis		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		briefly_describe_your_familiarity_or_knowledge_of_the_data_that_you_reanalyzed		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		preregistration_update		the answers to the questions metacheck reads into this field
+osf	OSF API v2	attributes.registration_responses		update_details		the answers to the questions metacheck reads into this field
