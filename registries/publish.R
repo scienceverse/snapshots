@@ -364,6 +364,22 @@ if ("osf" %in% published && file.exists(questions_path)) {
   log_line(nrow(q), "questions of", length(unique(q$template_id)), "OSF template versions")
 }
 
+# The OSF's templates as the OSF gives them (the schema of each version, as
+# JSON text), so that the answers in responses_json can be read without asking
+# the OSF: metacheck's osf_schema_labels() takes the questions' labels from it
+templates_dir <- file.path(snapshot_dir, "osf", "templates")
+if ("osf" %in% published && dir.exists(templates_dir)) {
+  t <- do.call(rbind, lapply(sort(list.files(templates_dir, "\\.json$", full.names = TRUE)), \(f) {
+    d <- jsonlite::read_json(f)$data
+    data.frame(template_id = d$id, template_name = d$attributes$name %||% NA_character_,
+               template_version = as.character(d$attributes$schema_version %||% NA),
+               schema_json = as.character(jsonlite::toJSON(d$attributes$schema, auto_unbox = TRUE, null = "null", digits = NA)))
+  }))
+  rel <- "registries/osf_templates.parquet"
+  tables$osf_templates <- write_part(t, file.path(out_dir, rel), rel, tables$osf_templates)
+  log_line(nrow(t), "OSF template versions")
+}
+
 # The fields: which item of each source fills which column
 fields <- mc$.prereg_registry_fields()
 fields <- fields[fields$registry %in% c(names(sources), names(entries)), , drop = FALSE]
