@@ -51,7 +51,8 @@ sources <- list(
   prospero = list(
     name = "PROSPERO (Centre for Reviews and Dissemination, University of York)",
     url = "https://www.crd.york.ac.uk/PROSPERO/",
-    terms = "Collected with CRD's consent; redistribution to be confirmed with CRD"),
+    terms = paste("Collected and shared with CRD's agreement (December 2026), as a backup that also reduces",
+                  "the load on PROSPERO; credit PROSPERO (Centre for Reviews and Dissemination, University of York)")),
   ictrp = list(
     name = "WHO International Clinical Trials Registry Platform (ICTRP), XML export",
     url = "https://trialsearch.who.int/",

@@ -11,7 +11,7 @@ them, and they are useful for research on registration itself.
 | Folder | Source | Records | How it was collected | Terms |
 |---|---|---|---|---|
 | `ctgov` | [ClinicalTrials.gov](https://clinicaltrials.gov/) (US National Library of Medicine) | about 617,000 studies | its public API, 1,000 studies per request | public domain |
-| `prospero` | [PROSPERO](https://www.crd.york.ac.uk/PROSPERO/) (Centre for Reviews and Dissemination, University of York) | about 532,000 systematic reviews | the API its own pages use, with CRD's consent, one record at a time | to be confirmed with CRD before the data are published here |
+| `prospero` | [PROSPERO](https://www.crd.york.ac.uk/PROSPERO/) (Centre for Reviews and Dissemination, University of York) | about 532,000 systematic reviews | the API its own pages use, with CRD's consent, one record at a time | shared with CRD's agreement (December 2026), as a backup that also reduces the load on PROSPERO; credit PROSPERO (CRD, University of York) |
 | `ictrp` | [WHO International Clinical Trials Registry Platform](https://trialsearch.who.int/) (ICTRP) | the trials of the WHO network's registries | the search portal's XML export, by month of registration, with WHO's consent | [WHO ICTRP terms](https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database): credit WHO ICTRP, keep the data current, show the date WHO processed them, no commercial use |
 | `osf` | [OSF Registries](https://osf.io/registries) (Center for Open Science) | about 330,000 registrations | the OSF API (v2), 100 registrations per request, without a personal token; registrations the OSF no longer lists come from an earlier download (up to May 2024) | [OSF terms of use](https://github.com/CenterForOpenScience/cos.io/blob/master/TERMS_OF_USE.md); registrations remain their authors' own, and each registration's page gives its licence, if it has one |
 
@@ -163,8 +163,8 @@ out); use
 file), not commit ids. metacheck (0.6.0.33 and later) looks numbers up in
 these files before it asks a registry.
 
-**Coming:** PROSPERO is being downloaded, and is published once CRD has confirmed that its data may be
-shared here.
+**Coming:** PROSPERO (downloaded in December 2026; CRD has agreed that it
+may be shared here, as a backup that also reduces the load on PROSPERO).
 
 **Hosting.** GitHub is a temporary home. The data will move to European
 hosting (being set up on the EOSC EU Node, with SURF as an alternative), in
