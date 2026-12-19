@@ -16,6 +16,12 @@
 # of the flora.csv FORRT prepares every night in
 # github.com/forrtproject/flora-validation. metacheck's FLoRA() reads it, and
 # falls back to FORRT's own file and to Zenodo.
+#
+# Retraction Watch (Crossref): metacheck's summary
+# (databases/retractionwatch/retractionwatch.csv, one row per DOI, about
+# 3.2 MB, 0.6 MB when GitHub sends it compressed) of the retraction_watch.csv
+# Crossref publishes every night in gitlab.com/crossref/retraction-watch-data.
+# metacheck's retractionwatch() reads it, and falls back to that file.
 args <- commandArgs(TRUE)
 out <- Sys.getenv("SNAPSHOTS_OUT_DIR")
 if (!nzchar(out)) stop("SNAPSHOTS_OUT_DIR is not set")
@@ -61,13 +67,17 @@ old <- if (file.exists(manifest_path)) jsonlite::read_json(manifest_path) else l
 
 # The metacheck package that summarises a database (METACHECK_PATH: a
 # checkout, as on the EOSC computer; else the installed package), and its version
+mc_loaded <- NULL
 metacheck_ns <- function() {
+  if (!is.null(mc_loaded)) return(mc_loaded)
   path <- Sys.getenv("METACHECK_PATH")
-  if (nzchar(path)) {
+  mc_loaded <<- if (nzchar(path)) {
     suppressMessages(pkgload::load_all(path, quiet = TRUE, export_all = FALSE))
-    return(list(ns = asNamespace("metacheck"), version = as.character(read.dcf(file.path(path, "DESCRIPTION"), "Version"))))
+    list(ns = asNamespace("metacheck"), version = as.character(read.dcf(file.path(path, "DESCRIPTION"), "Version")))
+  } else {
+    list(ns = asNamespace("metacheck"), version = as.character(utils::packageVersion("metacheck")))
   }
-  list(ns = asNamespace("metacheck"), version = as.character(utils::packageVersion("metacheck")))
+  mc_loaded
 }
 
 # FLoRA: the file FORRT prepares every night in its repository
@@ -77,7 +87,7 @@ metacheck_ns <- function() {
 # (.FLoRA_summarise(): the 10 columns its replication check uses), as plain
 # text, so Git keeps only the rows that change. It is made again when FORRT's
 # file or the summarising metacheck version changed.
-flora <- function(before) {
+build_flora <- function(before) {
   repo <- "forrtproject/flora-validation"
   # the last commit that changed the file, so the file and its manifest come from the same commit
   commit <- get(sprintf("https://api.github.com/repos/%s/commits?path=output/flora.csv&per_page=1", repo)) |>
@@ -125,7 +135,60 @@ flora <- function(before) {
        files = list(file_entry("databases/flora/flora.csv")))
 }
 
-builders <- list(flora = flora)
+# Retraction Watch: the database Crossref publishes every night on GitLab
+# (crossref/retraction-watch-data, retraction_watch.csv, about 70 MB). Stored is
+# metacheck's summary of it (.rw_summarise(): one row per DOI with the natures
+# of its notes and their dates), as plain text. GitLab gives the file's sha256
+# and last commit in the headers of a request for its details, so the file is
+# downloaded only when it changed, or when the summarising metacheck version did.
+build_retractionwatch <- function(before) {
+  api <- "https://gitlab.com/api/v4/projects/crossref%2Fretraction-watch-data/repository"
+  head <- httr2::request(paste0(api, "/files/retraction_watch.csv?ref=main")) |>
+    httr2::req_method("HEAD") |>
+    httr2::req_user_agent(ua) |>
+    httr2::req_retry(max_tries = 4, backoff = \(i) 20 * i, retry_on_failure = TRUE) |>
+    httr2::req_perform()
+  sha256 <- httr2::resp_header(head, "x-gitlab-content-sha256")
+  commit <- httr2::resp_header(head, "x-gitlab-last-commit-id")
+  if (is.null(sha256) || is.null(commit)) stop("GitLab gave no checksum or commit for retraction_watch.csv")
+  committed <- httr2::resp_body_json(get(paste0(api, "/commits/", commit)))$committed_date
+  version <- substr(committed, 1, 10)
+  mc <- metacheck_ns()
+  have <- vapply(before$files %||% list(), \(f) f$path, character(1))
+  if (identical(before$sha256_source, sha256) && identical(before$summarised_by, mc$version) &&
+      length(have) && all(file.exists(file.path(out, have)))) {
+    log_line("Retraction Watch of", version, "unchanged")
+    return(before)
+  }
+
+  csv <- tempfile(fileext = ".csv")
+  get(sprintf("https://gitlab.com/crossref/retraction-watch-data/-/raw/%s/retraction_watch.csv", commit), csv)
+  if (!identical(digest::digest(file = csv, algo = "sha256"), sha256)) stop("the download of retraction_watch.csv is incomplete")
+  x <- utils::read.csv(csv)
+  need <- c("OriginalPaperDOI", "RetractionNature", "RetractionDate")
+  if (length(setdiff(need, names(x)))) stop("retraction_watch.csv lacks the columns ", paste(setdiff(need, names(x)), collapse = ", "))
+  if (!nrow(x)) stop("retraction_watch.csv has no records")
+  s <- mc$ns$.rw_summarise(x)
+  if (!nrow(s)) stop("the summary of retraction_watch.csv has no rows")
+
+  dir.create(file.path(dir, "retractionwatch"), recursive = TRUE, showWarnings = FALSE)
+  readr::write_csv(s, file.path(dir, "retractionwatch", "retractionwatch.csv"), na = "", eol = "\n")
+  log_line("Retraction Watch of", version, "-", nrow(x), "records, summary of", nrow(s), "rows, was",
+           before$version %||% "not here")
+  list(title = "Retraction Watch database (Crossref)",
+       source = sprintf("https://gitlab.com/crossref/retraction-watch-data/-/blob/%s/retraction_watch.csv", commit),
+       version = version,
+       prepared_at = committed,
+       commit = commit,
+       records_source = nrow(x),
+       sha256_source = sha256,
+       summarised_by = mc$version,
+       records = nrow(s),
+       columns = names(s),
+       files = list(file_entry("databases/retractionwatch/retractionwatch.csv")))
+}
+
+builders <- list(flora = build_flora, retractionwatch = build_retractionwatch)
 dbs <- old$databases %||% list()
 for (name in names(builders)) dbs[[name]] <- builders[[name]](dbs[[name]])
 new <- list(databases = dbs)
