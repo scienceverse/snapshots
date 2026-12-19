@@ -8,9 +8,11 @@
 #   Rscript registries/publish.R
 #
 # Reads the tables made by metacheck's data-raw/ctgov_snapshot.R,
-# prospero_snapshot.R and ictrp_snapshot.R (build step) from
+# prospero_snapshot.R, ictrp_snapshot.R and osf_snapshot.R (build step) from
 # METACHECK_SNAPSHOT_DIR (default ~/metacheck_snapshots), only those named in
-# SNAPSHOTS_SOURCES if set (such as "ctgov"), and writes to
+# SNAPSHOTS_SOURCES if set (such as "ctgov"). Registries of other sources keep
+# their entries in the manifest and the crosswalk that are in the output
+# folder, so start from a copy of what is online. Writes to
 # SNAPSHOTS_OUT_DIR (default <snapshot dir>/bucket), whose contents mirror the
 # object store: <out>/registries/... is s3://<bucket>/registries/...
 # Uses metacheck's registry table to put numbers in their usual form: set
@@ -44,8 +46,16 @@ sources <- list(
     url = "https://trialsearch.who.int/",
     terms = paste("WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date",
                   "the data were processed by WHO ICTRP, no marketing, promotional or commercial use;",
-                  "https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"))
+                  "https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database")),
+  osf = list(
+    name = "Open Science Framework (Center for Open Science), API v2 registrations",
+    url = "https://osf.io/registries",
+    terms = paste("OSF terms of use: https://github.com/CenterForOpenScience/cos.io/blob/master/TERMS_OF_USE.md;",
+                  "registrations remain their authors' own, and each registration's page gives its licence, if it has one"))
 )
+
+# Names of registries that are not in metacheck's registry table
+more_names <- c(osf = "OSF Registries")
 
 # The columns every registry's files have (NA where a source lacks the item),
 # first and in this order; a source's other columns follow
@@ -154,6 +164,63 @@ read_ictrp <- function(skip = "ctgov") {
   out
 }
 
+# The registrations on the OSF, with the answers to each template's questions
+read_osf <- function() {
+  path <- file.path(snapshot_dir, "osf", "osf.rds")
+  if (!file.exists(path)) return(NULL)
+  as.data.frame(readRDS(path))
+}
+
+# The fields of the OSF's columns: the API's item, or the template's question
+osf_fields <- function(columns) {
+  items <- c(
+    id = "id", url = "links.html", title = "attributes.title",
+    template_name = "attributes.registration_supplement",
+    template_id = "relationships.registration_schema.data.id",
+    date_created = "attributes.date_created", date_modified = "attributes.date_modified",
+    date_registered = "attributes.date_registered", date_last_update = "attributes.date_modified",
+    embargo_end_date = "attributes.embargo_end_date", ia_url = "attributes.ia_url",
+    status = "attributes.withdrawn, attributes.embargoed", date_withdrawn = "attributes.date_withdrawn",
+    withdrawal_justification = "attributes.withdrawal_justification",
+    osf_description = "attributes.description", osf_category = "attributes.category",
+    tags = "attributes.tags", subjects = "attributes.subjects", article_doi = "attributes.article_doi",
+    registered_by = "relationships.registered_by.data.id",
+    registered_from = "relationships.registered_from.data.id",
+    root_id = "relationships.root.data.id", parent_id = "relationships.parent.data.id",
+    provider = "relationships.provider.data.id", has_data = "attributes.has_data",
+    has_materials = "attributes.has_materials", has_analytic_code = "attributes.has_analytic_code",
+    has_papers = "attributes.has_papers", has_supplements = "attributes.has_supplements",
+    responses_json = "attributes.registration_responses",
+    registered_meta_json = "attributes.registered_meta",
+    contact = "relationships.registered_by, embeds.contributors",
+    contributors = "embeds.contributors.data.embeds.users.data.attributes.full_name",
+    contributor_ids = "embeds.contributors.data.embeds.users.data.id",
+    doi = "embeds.identifiers.data.attributes.value", license = "relationships.license.data.id",
+    license_year = "attributes.node_license.year",
+    copyright_holders = "attributes.node_license.copyright_holders",
+    custom_citation = "attributes.custom_citation", storage_region = "relationships.region.data.id",
+    original_response_id = "relationships.original_response.data.id",
+    latest_response_id = "relationships.latest_response.data.id")
+  notes <- c(
+    sample_size = "only when the whole answer is a number",
+    sample_size_text = "the full answer about the sample size",
+    responses_json = paste("every answer as given, under the template's own question keys; their wording is in",
+                           "osf_questions.parquet, by template_id and key (for a key such as 131-76, the part after the dash)"),
+    registered_meta_json = "the answers of which the OSF's older form has text that responses_json does not have",
+    contact = "who registered it: name and OSF profile",
+    contributors = "the names the OSF lists as authors, in order",
+    contributor_ids = "their OSF profiles, in the same order; empty for people without one",
+    doi = "empty where the OSF gives none (10.17605/OSF.IO/<id> does not exist then)",
+    listed_by_osf = "FALSE: only in a download of May 2024, no longer listed by the OSF")
+  columns <- setdiff(columns, c("registry", "source", "snapshot_date"))
+  path <- unname(items[columns])
+  path[is.na(path) & columns != "listed_by_osf"] <- "attributes.registration_responses"
+  note <- unname(notes[columns])
+  note[is.na(note) & path %in% "attributes.registration_responses"] <- "the answers to the questions metacheck reads into this field"
+  data.frame(registry = "osf", format = "OSF API v2", path = path, label = NA, field = columns,
+             type = NA, notes = note)
+}
+
 # --- writing ----------------------------------------------------------------
 
 manifest_path <- file.path(topic_dir, "manifest.json")
@@ -176,11 +243,15 @@ prefix_length <- function(id, registry) {
 file_name <- function(prefix) paste0(gsub("[^A-Za-z0-9-]", "_", prefix), ".parquet")
 
 # Writes the rows as a Parquet file when they differ from what was written
-# before; gives the file's entry for the manifest
+# before; gives the file's entry for the manifest. The snapshot date is left
+# out of the comparison: it is new at every update, so with it every file
+# would be written again. The rows of a file that is not written again keep
+# the date of the update that last changed one of them; the date of the last
+# update is in the manifest
 write_part <- function(rows, path, rel, before) {
   if ("id" %in% names(rows) && !"key" %in% names(rows)) rows <- rows[order(rows$id), , drop = FALSE]
   rownames(rows) <- NULL
-  hash <- digest::digest(rows, algo = "xxhash64")
+  hash <- digest::digest(rows[, setdiff(names(rows), "snapshot_date"), drop = FALSE], algo = "xxhash64")
   if (!is.null(before) && identical(before$data_hash, hash) && file.exists(path)) return(before)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   arrow::write_parquet(rows, path, compression = "zstd", compression_level = 9)
@@ -207,41 +278,58 @@ publish_registry <- function(x, registry) {
   src <- unique(x$source)
   log_line(registry, "-", nrow(x), "records in", length(files), "files, prefix length", len,
            sprintf("(%.1f MB)", sum(vapply(files, \(f) f$bytes, numeric(1))) / 1e6))
-  list(registry = registry, name = registries$name[match(registry, registries$registry)],
+  name <- registries$name[match(registry, registries$registry)]
+  if (is.na(name)) name <- unname(more_names[registry])
+  list(registry = registry, name = name,
        sources = unname(lapply(src, \(s) c(key = s, sources[[s]]))),
        snapshot_date = max(x$snapshot_date, na.rm = TRUE),
        records = nrow(x), prefix_length = len, files = files)
 }
 
-tables <- list(ctgov = read_ctgov(), prospero = read_prospero(), ictrp = read_ictrp())
-tables <- tables[!vapply(tables, is.null, logical(1))]
+readers <- list(ctgov = read_ctgov, prospero = read_prospero, ictrp = read_ictrp, osf = read_osf)
 # SNAPSHOTS_SOURCES limits the publish to some sources (comma separated), such
 # as "ctgov" while the others are still being downloaded
 only <- trimws(strsplit(Sys.getenv("SNAPSHOTS_SOURCES", ""), ",")[[1]])
-if (length(only)) tables <- tables[names(tables) %in% only]
-log_line("sources:", paste(names(tables), collapse = ", "))
-all <- dplyr::bind_rows(lapply(tables, \(t) {
-  t[] <- lapply(t, \(v) if (inherits(v, c("POSIXct", "Date"))) format(v) else v)
-  t
-}))
-rm(tables)
+if (length(only)) readers <- readers[names(readers) %in% only]
 
-entries <- list()
-for (r in sort(unique(all$registry))) entries[[r]] <- publish_registry(all[all$registry == r, , drop = FALSE], r)
+# One source at a time, so each registry's files have the common columns and
+# the columns of its own source only. Registries that are not published now
+# keep their entry.
+entries <- old$registries %||% list()
+published <- character(0)
+columns <- list()
+cw <- NULL
+for (s in names(readers)) {
+  x <- readers[[s]]()
+  if (is.null(x)) next
+  x[] <- lapply(x, \(v) if (inherits(v, c("POSIXct", "Date"))) format(v) else v)
+  here <- sort(unique(x$registry))
+  if (any(here %in% published)) stop("registry in two sources: ", paste(intersect(here, published), collapse = ", "))
+  for (r in here) entries[[r]] <- publish_registry(x[x$registry == r, , drop = FALSE], r)
+  published <- c(published, here)
+  columns[[s]] <- names(x)[!vapply(x, \(v) all(is.na(v)), logical(1))]
+  # each number a record has in another registry (its secondary ids)
+  text <- \(v) if (is.null(v)) rep("", nrow(x)) else ifelse(is.na(v), "", v)
+  found <- numbers_in(paste(text(x[["secondary_ids"]]), text(x[["ids"]])))
+  cw <- rbind(cw, data.frame(key = found$id, key_registry = found$registry,
+                             registry = x$registry[found$i], id = x$id[found$i]))
+}
+if (!length(published)) stop("no tables to publish in ", snapshot_dir)
+log_line("published:", paste(published, collapse = ", "))
+entries <- entries[sort(names(entries))]
 
-# The crosswalk: each number a record has in another registry (its secondary
-# ids), in a file per registry of that number: crosswalk/<registry>.parquet
-ids <- all$ids %||% rep(NA_character_, nrow(all))
-other <- data.frame(text = paste(ifelse(is.na(all$secondary_ids), "", all$secondary_ids),
-                                 ifelse(is.na(ids), "", ids)),
-                    registry = all$registry, id = all$id)
-found <- numbers_in(other$text)
-cw <- data.frame(key = found$id, key_registry = found$registry,
-                 registry = other$registry[found$i], id = other$id[found$i])
-cw <- cw[!(cw$key == cw$id & cw$key_registry == cw$registry), , drop = FALSE]
-cw <- cw[!duplicated(cw), , drop = FALSE]
+# The crosswalk: the numbers in other registries, in a file per registry of
+# that number: crosswalk/<registry>.parquet. Numbers given by registries that
+# are not published now are kept.
 before <- old$crosswalk %||% list()
 names(before) <- vapply(before, \(f) f$path, character(1))
+for (rel in names(before)) {
+  if (!file.exists(file.path(out_dir, rel))) stop(rel, " is in the manifest but not in ", out_dir)
+  rows <- as.data.frame(arrow::read_parquet(file.path(out_dir, rel), mmap = FALSE))
+  cw <- rbind(cw, rows[!rows$registry %in% published, names(cw), drop = FALSE])
+}
+cw <- cw[!(cw$key == cw$id & cw$key_registry == cw$registry), , drop = FALSE]
+cw <- cw[!duplicated(cw), , drop = FALSE]
 crosswalk <- unname(lapply(split(cw, cw$key_registry), \(rows) {
   rel <- file.path("registries", "crosswalk", paste0(rows$key_registry[1], ".parquet"))
   rows <- rows[order(rows$key), , drop = FALSE]
@@ -249,10 +337,29 @@ crosswalk <- unname(lapply(split(cw, cw$key_registry), \(rows) {
 }))
 log_line(nrow(cw), "numbers in other registries in", length(crosswalk), "crosswalk files")
 
+# The wording of the questions of each OSF template version
+tables <- old$tables %||% list()
+questions_path <- file.path(snapshot_dir, "osf", "questions.rds")
+if ("osf" %in% published && file.exists(questions_path)) {
+  q <- as.data.frame(readRDS(questions_path))
+  rel <- "registries/osf_questions.parquet"
+  tables$osf_questions <- write_part(q[order(q$template_id, q$position), , drop = FALSE],
+                                     file.path(out_dir, rel), rel, tables$osf_questions)
+  log_line(nrow(q), "questions of", length(unique(q$template_id)), "OSF template versions")
+}
+
 # The fields: which item of each source fills which column
 fields <- mc$.prereg_registry_fields()
-fields <- fields[fields$registry %in% c(names(sources), unique(all$registry)), , drop = FALSE]
-utils::write.table(fields, file.path(topic_dir, "fields.tsv"), sep = "\t", quote = FALSE, row.names = FALSE, na = "")
+fields <- fields[fields$registry %in% c(names(sources), names(entries)), , drop = FALSE]
+# the OSF's columns: of the table published now, or as they were
+fields_path <- file.path(topic_dir, "fields.tsv")
+if ("osf" %in% names(columns)) {
+  fields <- rbind(fields, osf_fields(columns$osf)[, names(fields)])
+} else if ("osf" %in% names(entries) && file.exists(fields_path)) {
+  was <- utils::read.delim(fields_path, quote = "", na.strings = "", colClasses = "character")
+  fields <- rbind(fields, was[was$registry %in% "osf", names(fields), drop = FALSE])
+}
+utils::write.table(fields, fields_path, sep = "\t", quote = FALSE, row.names = FALSE, na = "")
 
 manifest <- list(
   topic = "registries",
@@ -264,7 +371,8 @@ manifest <- list(
                  "given as another registry's secondary id is in registries/crosswalk/K.parquet (key = N)."),
   common_columns = common,
   registries = entries,
-  crosswalk = crosswalk
+  crosswalk = crosswalk,
+  tables = tables
 )
 jsonlite::write_json(manifest, manifest_path, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null")
 log_line("manifest:", sum(vapply(entries, \(e) e$records, numeric(1))), "records of", length(entries),
