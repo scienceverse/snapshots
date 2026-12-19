@@ -43,7 +43,7 @@ instead.
 
 | Folder | Contents | Status |
 |---|---|---|
-| [registries](registries/) | Study registrations: clinical trial registries, systematic review registries and others | in preparation |
+| [registries](registries/) | Study registrations: clinical trial registries, systematic review registries and others | ClinicalTrials.gov and OSF Registries online; WHO ICTRP and PROSPERO coming |
 
 More topics will follow, each in its own folder.
 

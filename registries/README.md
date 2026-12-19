@@ -13,6 +13,7 @@ them, and they are useful for research on registration itself.
 | `ctgov` | [ClinicalTrials.gov](https://clinicaltrials.gov/) (US National Library of Medicine) | about 617,000 studies | its public API, 1,000 studies per request | public domain |
 | `prospero` | [PROSPERO](https://www.crd.york.ac.uk/PROSPERO/) (Centre for Reviews and Dissemination, University of York) | about 532,000 systematic reviews | the API its own pages use, with CRD's consent, one record at a time | to be confirmed with CRD before the data are published here |
 | `ictrp` | [WHO International Clinical Trials Registry Platform](https://trialsearch.who.int/) (ICTRP) | the trials of the WHO network's registries | the search portal's XML export, by month of registration, with WHO's consent | [WHO ICTRP terms](https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database): credit WHO ICTRP, keep the data current, show the date WHO processed them, no commercial use |
+| `osf` | [OSF Registries](https://osf.io/registries) (Center for Open Science) | about 330,000 registrations | the OSF API (v2), 100 registrations per request, without a personal token; registrations the OSF no longer lists come from an earlier download (up to May 2024) | [OSF terms of use](https://github.com/CenterForOpenScience/cos.io/blob/master/TERMS_OF_USE.md); registrations remain their authors' own, and each registration's page gives its licence, if it has one |
 
 ICTRP covers registries that are hard to reach otherwise: ANZCTR (Australia
 and New Zealand), ChiCTR (China), CRiS (Korea), CTRI (India), jRCT and UMIN
@@ -20,6 +21,16 @@ and New Zealand), ChiCTR (China), CRiS (Korea), CTRI (India), jRCT and UMIN
 NL-OMON numbers), ReBEC (Brazil), TCTR (Thailand) and others. It gives
 the items of the WHO Trial Registration Data Set, in the current version of
 each registration.
+
+The OSF registrations are preregistrations of all kinds (psychology and the
+social sciences above all), made with one of the OSF's templates. Their
+answers are given in the shared columns where a template asks for the item
+(hypotheses, sample size, analysis plan and others, as metacheck's
+`osf_prereg_extract()` reads them), and every answer as given in
+`responses_json`, under the template's own question keys.
+`osf_questions.parquet` gives the wording of those questions, by template
+and key. The sample size is in two columns: `sample_size_text` (the answer)
+and `sample_size` (only when the answer is just a number).
 
 Other registries (ISRCTN, the EU registers EudraCT and CTIS, DRKS, the AEA
 RCT Registry, PreclinicalTrials.eu, the Animal Study Registry and INPLASY)
@@ -35,6 +46,8 @@ registries/
   fields.tsv               the columns, and the item of each source they come from
   ctgov/NCT0458.parquet    the studies whose number starts with NCT0458 (about 770)
   anzctr/...  chictr/...   one folder per registry
+  osf/2c.parquet           the OSF registrations whose id starts with 2c
+  osf_questions.parquet    the questions of each OSF template version
   crosswalk/euctr.parquet  EudraCT numbers given as secondary ids of records in
                            other registries (key, key_registry, registry, id)
 ```
@@ -64,9 +77,10 @@ A source's other items follow. `fields.tsv` (metacheck's
 `prereg_registry_fields.tsv`) lists which item of each source fills which
 column.
 
-**Sizes** (first build, December 2026): ClinicalTrials.gov is 800 files,
-922 MB in total, a median of 1.2 MB per file. The EudraCT crosswalk is
-21,015 numbers in 234 KB.
+**Sizes** (December 2026): ClinicalTrials.gov is 800 files, 919 MB in
+total, a median of 1.2 MB per file. The OSF registrations are 1,023 files,
+2.7 GB in total, a median of 2.8 MB per file (larger, because the answers are
+kept as given). The EudraCT crosswalk is 21,015 numbers in 234 KB.
 
 ## Making a snapshot
 
@@ -77,7 +91,12 @@ The download scripts are in metacheck's `data-raw/` folder for now:
 - `prospero_snapshot.R`: `list` finds all record numbers; `fetch` downloads
   every record (about two days); `build` makes the table.
 - `ictrp_snapshot.R`: `fetch` exports every month of registration since
-  1999; `update` exports the last 90 days again; `build` makes the table.
+  1999; `update` exports the last 90 days again; `gaps` exports the days
+  no stored export covers (after network failures); `build` makes the table.
+- `osf_snapshot.R`: `fetch` downloads every registration (one to two days);
+  `import` adds an earlier download; `templates` and `contributors` fetch
+  the questions of each template and long contributor lists; `build` makes
+  the tables.
 
 All scripts resume where they stopped. They write to the folder set by the
 environment variable `METACHECK_SNAPSHOT_DIR`.
@@ -85,19 +104,27 @@ environment variable `METACHECK_SNAPSHOT_DIR`.
 `registries/publish.R` (in this repository) turns their tables into the
 layout above, in a local folder that mirrors the object store
 (`SNAPSHOTS_OUT_DIR`). Publishing is then one sync of that folder, for
-example `rclone sync bucket/registries surf:<bucket>/registries`.
+example `rclone sync bucket/registries <remote>:<bucket>/registries`.
+`SNAPSHOTS_SOURCES` (such as `ictrp`) publishes only some sources; the other
+registries' files, index entries and crosswalk rows are kept as they are.
 
 ## Status
 
-**ClinicalTrials.gov is available now**, temporarily from GitHub: the
-[`data` branch](https://github.com/scienceverse/snapshots/tree/data) of this
-repository holds the files in the layout above, for example
+**Available now**, temporarily from GitHub: ClinicalTrials.gov (616,522
+studies, December 2026) and the OSF registrations (329,865, December 2026).
+The [`data` branch](https://github.com/scienceverse/snapshots/tree/data) of
+this repository holds the files in the layout above, for example
 `https://raw.githubusercontent.com/scienceverse/snapshots/data/registries/ctgov/NCT0458.parquet`.
-That branch is replaced with a single commit at each update, so its history
-does not grow.
+Each update is added to that branch as a new commit; use
+`registries/manifest.json` (the date of each snapshot and a checksum of every
+file), not commit ids. metacheck (0.6.0.33 and later) looks numbers up in
+these files before it asks a registry.
 
-The snapshots of PROSPERO and ICTRP are still being collected. The data will
-move to a European object store (SURF Object Store, Amsterdam), in the same
-layout, with a yearly archived version with a DOI, once hosting is arranged
-and the terms of each source have been checked. The `main` branch holds the
-documentation and scripts.
+**Coming:** ICTRP (downloaded; being built and checked). PROSPERO is being
+downloaded, and is published once CRD has confirmed that its data may be
+shared here.
+
+**Hosting.** GitHub is a temporary home. The data will move to European
+hosting (being set up on the EOSC EU Node, with SURF as an alternative), in
+the same layout, so only the base address changes, with a yearly archived
+version with a DOI. The `main` branch holds the documentation and scripts.
