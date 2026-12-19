@@ -13,13 +13,44 @@
       "sha256_source": "7327506fd1812b2fd24ab12625f1dd0b4cc0999a5a396d3ae5b0a10accf04121",
       "summarised_by": "0.6.0.36",
       "records": 3101,
-      "columns": ["doi_o", "apa_ref_o", "doi_r", "apa_ref_r", "url_r", "title_r", "alt_identifier_r", "outcome", "outcome_quote", "type"],
+      "columns": [
+        "doi_o",
+        "apa_ref_o",
+        "doi_r",
+        "apa_ref_r",
+        "url_r",
+        "title_r",
+        "alt_identifier_r",
+        "outcome",
+        "outcome_quote",
+        "type"
+      ],
       "files": [
         {
           "path": "databases/flora/flora.csv",
           "bytes": 2935059,
           "sha256": "cd0f9a46936034b2813fde140281d4f843a4390eb1bee646e5c2874e5d0f2f6e",
           "md5": "0394b72183c06ffdc1b5c2acd260015d"
+        }
+      ]
+    },
+    "retractionwatch": {
+      "title": "Retraction Watch database (Crossref)",
+      "source": "https://gitlab.com/crossref/retraction-watch-data/-/blob/1dbe1d041cfe4962a22b2e1a0c3bb8188bd40107/retraction_watch.csv",
+      "version": "2026-12-18",
+      "prepared_at": "2026-12-18T23:00:10.000+00:00",
+      "commit": "1dbe1d041cfe4962a22b2e1a0c3bb8188bd40107",
+      "records_source": 74813,
+      "sha256_source": "42d1e52935f03ad6a6ffba7873a50587d25f0c9809dc7b5cb71ccef369741fee",
+      "summarised_by": "0.6.0.36",
+      "records": 65757,
+      "columns": ["doi", "retractionwatch", "retraction_date"],
+      "files": [
+        {
+          "path": "databases/retractionwatch/retractionwatch.csv",
+          "bytes": 3190598,
+          "sha256": "6d313e2a52b1b6b8c58c01fe6daffd7ebb0e0d6c5f75f0f5807fd48fd929fdf4",
+          "md5": "eba73b52653e817f6dc2d0fb25761726"
         }
       ]
     }
