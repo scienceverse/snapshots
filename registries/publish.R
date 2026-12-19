@@ -253,8 +253,20 @@ write_part <- function(rows, path, rel, before) {
   rownames(rows) <- NULL
   hash <- digest::digest(rows[, setdiff(names(rows), "snapshot_date"), drop = FALSE], algo = "xxhash64")
   if (!is.null(before) && identical(before$data_hash, hash) && file.exists(path)) return(before)
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  arrow::write_parquet(rows, path, compression = "zstd", compression_level = 9)
+  # The checksum of the same rows can differ between runs (text that R read
+  # from a Parquet file is stored otherwise than text it read from elsewhere),
+  # so before a file is written again its rows are compared with the new ones
+  same <- FALSE
+  if (file.exists(path)) {
+    there <- tryCatch(as.data.frame(arrow::read_parquet(path, mmap = FALSE)), error = \(e) NULL)
+    keep <- setdiff(names(rows), "snapshot_date")
+    same <- !is.null(there) && identical(dim(there), dim(rows)) && identical(names(there), names(rows)) &&
+      isTRUE(all.equal(there[, keep, drop = FALSE], as.data.frame(rows)[, keep, drop = FALSE], check.attributes = FALSE))
+  }
+  if (!same) {
+    dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+    arrow::write_parquet(rows, path, compression = "zstd", compression_level = 9)
+  }
   list(path = rel, records = nrow(rows), bytes = file.size(path),
        sha256 = digest::digest(file = path, algo = "sha256"), data_hash = hash)
 }
