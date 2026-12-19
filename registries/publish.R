@@ -107,8 +107,12 @@ read_prospero <- function() {
 
 # ICTRP's items under metacheck's field names (prereg_registry_fields.tsv),
 # each trial under the registry of its own number. Trials of registries with a
-# snapshot of their own (ClinicalTrials.gov) are left out.
-read_ictrp <- function(skip = "ctgov") {
+# snapshot of their own (ClinicalTrials.gov) are left out, and so are those of
+# registries metacheck reads with a reader of its own (ISRCTN, EudraCT, DRKS,
+# CTIS): metacheck looks a number up in these files before it asks the
+# registry, and ICTRP's items would take the place of the reader's (ISRCTN's
+# history of each item, for example).
+read_ictrp <- function(skip = c("ctgov", "isrctn", "euctr", "drks", "ctis")) {
   path <- file.path(snapshot_dir, "ictrp", "ictrp.rds")
   if (!file.exists(path)) return(NULL)
   x <- readRDS(path)
