@@ -45,6 +45,9 @@ registries/
                            prefix length of each registry; sources and terms
   fields.tsv               the columns, and the item of each source they come from
   ctgov/NCT0458.parquet    the studies whose number starts with NCT0458 (about 770)
+  ctgov/changes/           studies that changed after the ctgov files were written:
+    2026-12-27/NCT07.parquet   those first downloaded as they are now on that day
+    index.parquet              each such study's number (id) and file (path)
   anzctr/...  chictr/...   one folder per registry
   osf/2c.parquet           the OSF registrations whose id starts with 2c
   osf_questions.parquet    the questions of each OSF template version
@@ -66,6 +69,23 @@ The prefix length is chosen per registry so that 95% of the files hold at
 most 2,000 records, and is kept while files stay between 500 and 4,000
 records, so the layout is stable from one update to the next. An update
 rewrites only the files whose records changed.
+
+**Changes (ClinicalTrials.gov and the OSF).** The studies on ClinicalTrials.gov that
+change in a week are spread over most of its 800 files, so a weekly update
+would write nearly all of them again. Its files are therefore written only
+after a full download (every half year); each weekly update adds a folder
+`registries/ctgov/changes/<day>/` with the studies first downloaded as they
+are now on that day, and rewrites `registries/ctgov/changes/index.parquet`,
+which gives for every study changed since the files were written the file
+that holds it now. To find study N, look it up in the index first; when it is
+not there, use the file named by its prefix as above. `manifest.json` gives,
+in the registry's `changes`, the index and the files of each day;
+`base_through` is the last download the large files hold.
+
+The OSF registrations are published the same way (`registries/osf/changes/`):
+new registrations have random ids, so the 2,400 or so of a week fall in
+about 90% of its 1,023 files. As the OSF is not downloaded in full again,
+its files are written again once a year.
 
 **Columns.** Every registry's files start with the same columns: `id`,
 `registry`, `source`, `url`, `title`, `date_registered`, `date_start`,
@@ -122,8 +142,11 @@ the public files before they are written.
 
 The download scripts are in metacheck's `data-raw/` folder for now:
 
-- `ctgov_snapshot.R`: `fetch` downloads all studies (about an hour); `build`
-  makes the table.
+- `ctgov_snapshot.R`: `fetch` downloads all studies (three to four hours);
+  `update` downloads the studies changed since the last download; `auto`
+  (used weekly on the EOSC) updates, or downloads all studies again when the
+  full download is older than half a year; `build` makes the table, reading
+  only the downloads it has not read before.
 - `prospero_snapshot.R`: `list` finds all record numbers; `fetch` downloads
   every record (about two days); `build` makes the table.
 - `ictrp_snapshot.R`: `fetch` exports every month of registration since

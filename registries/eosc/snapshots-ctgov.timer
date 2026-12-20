@@ -1,8 +1,8 @@
 [Unit]
-Description=Monthly update of the ctgov registry snapshot
+Description=Weekly update of the ctgov registry snapshot
 
 [Timer]
-OnCalendar=*-*-02 03:00:00 UTC
+OnCalendar=Sat *-*-* 03:00:00 UTC
 Persistent=true
 Unit=snapshots-update@ctgov.service
 

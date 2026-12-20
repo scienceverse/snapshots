@@ -352,10 +352,11 @@ questions <- if (file.exists(questions_path)) as.data.frame(readRDS(questions_pa
 # The start of a number that names its file: the shortest start that keeps
 # 95% of the files at `target` records or fewer (a few dense ranges, such as
 # ClinicalTrials.gov's first numbers, may hold more). A registry keeps the
-# length it had while its files stay between a quarter and twice the target.
-prefix_length <- function(id, registry) {
+# length it had while its files stay between a quarter and twice the target
+# (keep = FALSE: chosen anew, as for a day of changes).
+prefix_length <- function(id, registry, keep = TRUE) {
   size <- \(len) stats::quantile(as.vector(table(substr(id, 1, len))), 0.95, names = FALSE)
-  before <- old$registries[[registry]]$prefix_length
+  before <- if (keep) old$registries[[registry]]$prefix_length
   if (!is.null(before) && size(before) <= 2 * target && size(before) >= target / 4) return(before)
   letters <- nchar(sub("[0-9].*$", "", id))
   len <- max(1, min(letters))
@@ -399,12 +400,47 @@ private_entries <- old_private$registries %||% list()
 # The most records read into memory at a time (a group of whole files)
 group_rows <- as.integer(Sys.getenv("SNAPSHOTS_GROUP_ROWS", "40000"))
 
-# Publishes one registry of a source, a group of files at a time; gives the
-# registry's manifest entry and the columns that have a value in some record
-publish_registry <- function(src, registry) {
-  ix <- src$index[src$index$registry %in% registry & !is.na(src$index$id), , drop = FALSE]
-  ids <- unique(ix$id)
-  len <- prefix_length(ids, registry)
+# Registries published as large files plus changes. Their files (as above)
+# are written again only after a new full download of the source, when rows
+# they hold are no longer the rows the source gives (such as after metacheck
+# reads records otherwise), when they were written more than `rewrite_every`
+# days ago, or with SNAPSHOTS_REBASE=1. In
+# between, each update adds a folder changes/<day>/ with the records whose
+# snapshot_date is that day (first downloaded as they are now on that day),
+# in files of at most about 2,000 records, and changes/index.parquet gives,
+# for every record whose snapshot_date is after the large files were written,
+# the file that holds it. The records of ClinicalTrials.gov that change in a
+# week are spread over most of its 800 files, so an update would otherwise
+# write nearly all of them again (0.8 GB), and GitHub keeps every version.
+# The OSF's new registrations (about 2,400 a week) have random ids, so they
+# fall in about 90% of its 1,023 files (2.5 GB). The OSF is never downloaded
+# in full again, so its files are written again once a year (any change to
+# old records that their snapshot_date does not show is then published).
+with_changes <- c("ctgov", "osf")
+rewrite_every <- 365
+
+# The rows of the numbers `want` of a registry as they are written: the
+# public part with the common columns first, and the private part (private.R)
+prepared_rows <- function(src, registry, want) {
+  x <- src$rows(registry, want)
+  x <- x[x$registry %in% registry & !is.na(x$id) & x$id %in% want & !duplicated(x$id), , drop = FALSE]
+  out <- list(seen = names(x)[!vapply(x, \(v) all(is.na(v)), logical(1))], in_order = names(x),
+              src_keys = unique(x$source), date = suppressWarnings(max(x$snapshot_date, na.rm = TRUE)))
+  parts <- split_private(x, questions)
+  rm(x)
+  pub <- parts$public
+  for (col in setdiff(common, names(pub))) pub[[col]] <- NA
+  pub <- pub[, c(common, setdiff(names(pub), common)), drop = FALSE]
+  c(out, list(public = pub, private = parts$private, masked = parts$masked))
+}
+
+# Writes the records of the numbers `ids` of a registry into files named by
+# the first `len` characters of their numbers, in `folder` (such as
+# registries/ctgov) and in the same folder under registries_private/ for the
+# private part, a group of files at a time. `before` and `p_before`: the
+# entries of the files written before, by path. Gives the files' entries and
+# what was seen in the records.
+write_groups <- function(src, registry, ids, len, folder, before = list(), p_before = list()) {
   prefix <- substr(ids, 1, len)
   # groups of whole files, in the order of their names
   counts <- table(prefix)
@@ -418,67 +454,167 @@ publish_registry <- function(src, registry) {
     size <- size + counts[[k]]
   }
   names(group) <- names(counts)
+  p_folder <- sub("^registries", "registries_private", folder)
+  acc <- list(files = list(), p_files = list(), records = 0, private_records = 0, seen = character(0),
+              in_order = character(0), src_keys = character(0), dates = character(0), masked = character(0),
+              groups = max(c(0, group)))
+  for (g in unique(group)) {
+    r <- prepared_rows(src, registry, ids[group[prefix] == g])
+    acc$seen <- union(acc$seen, r$seen)
+    acc$in_order <- union(acc$in_order, r$in_order)
+    acc$src_keys <- union(acc$src_keys, r$src_keys)
+    acc$dates <- c(acc$dates, r$date)
+    x <- r$public
+    x_prefix <- substr(x$id, 1, len)
+    acc$files <- c(acc$files, lapply(split(seq_len(nrow(x)), x_prefix), \(i) {
+      rel <- file.path(folder, file_name(x_prefix[i[1]]))
+      write_part(x[i, , drop = FALSE], file.path(out_dir, rel), rel, before[[rel]])
+    }))
+    acc$records <- acc$records + nrow(x)
+    # the private part, in files of the same names; a file has the id, the
+    # columns about people, and the original text of the columns changed in
+    # its records
+    p <- r$private
+    p_prefix <- substr(p$id, 1, len)
+    always <- setdiff(names(p), r$masked)
+    acc$p_files <- c(acc$p_files, lapply(split(seq_len(nrow(p)), p_prefix), \(i) {
+      rows <- p[i, , drop = FALSE]
+      rows <- rows[, names(rows) %in% always | vapply(rows, \(v) !all(is.na(v)), logical(1)), drop = FALSE]
+      rel <- file.path(p_folder, file_name(p_prefix[i[1]]))
+      write_part(rows, file.path(private_dir, rel), rel, p_before[[rel]])
+    }))
+    acc$private_records <- acc$private_records + nrow(p)
+    acc$masked <- union(acc$masked, r$masked)
+    rm(x, p, r)
+    invisible(gc(verbose = FALSE))
+  }
+  acc$files <- unname(acc$files)
+  acc$p_files <- unname(acc$p_files)
+  acc
+}
+
+# For a registry with changes: NULL when the files sampled (three of the
+# large files, and the files of the newest day of changes) still hold the
+# rows the source gives now for their records, else what differs
+stale_files <- function(src, registry, e, date_of) {
+  through <- e$base_through
+  base <- e$files[unique(round(seq(1, length(e$files), length.out = 3)))]
+  days <- e$changes$days %||% list()
+  newest <- if (length(days)) days[[length(days)]] else NULL
+  for (f in c(base, newest$files)) {
+    path <- file.path(out_dir, f$path)
+    if (!file.exists(path)) return(paste(f$path, "is not there"))
+    stored <- as.data.frame(arrow::read_parquet(path, mmap = FALSE))
+    d <- unname(date_of[stored$id])
+    of_newest <- !is.null(newest) && f$path %in% vapply(newest$files, \(x) x$path, character(1))
+    # the records the file still gives (the others changed after it was written)
+    keep <- stored$id[!is.na(d) & (if (of_newest) d == newest$date else d <= through)]
+    if (!length(keep)) next
+    now <- prepared_rows(src, registry, keep)$public
+    then <- stored[match(now$id, stored$id), , drop = FALSE]
+    cols <- setdiff(names(now), "snapshot_date")
+    if (!setequal(names(then), names(now)) ||
+        !isTRUE(all.equal(as.list(then[, cols, drop = FALSE]), as.list(now[, cols, drop = FALSE]), check.attributes = FALSE)))
+      return(paste("the rows in", f$path, "differ from the rows the source gives now"))
+  }
+  NULL
+}
+
+# For a registry with changes, between full downloads: the days of changes
+# not yet written, the index, and the manifest entries
+publish_changes <- function(src, registry, ids, date_of, e) {
+  through <- e$base_through
+  pe <- private_entries[[registry]]
+  by_date <- \(l) stats::setNames(l, vapply(l, \(d) d$date, character(1)))
+  days <- by_date(e$changes$days %||% list())
+  p_days <- by_date(pe$changes$days %||% list())
+  changed <- !is.na(date_of) & date_of > through
+  for (d in sort(setdiff(unique(date_of[changed]), names(days)))) {
+    want <- ids[changed & date_of == d]
+    len <- prefix_length(want, registry, keep = FALSE)
+    w <- write_groups(src, registry, want, len, file.path("registries", registry, "changes", d))
+    days[[d]] <- list(date = d, prefix_length = len, records = w$records, files = w$files)
+    p_days[[d]] <- list(date = d, prefix_length = len, records = w$private_records, files = w$p_files)
+    log_line(registry, "-", w$records, "records first downloaded as they are on", d, "in", length(w$files), "files")
+  }
+  cur <- ids[changed]
+  d_cur <- unname(date_of[changed])
+  lens <- vapply(days, \(x) as.integer(x$prefix_length), integer(1))
+  index <- data.frame(id = cur, path = file.path("registries", registry, "changes", d_cur,
+                                                 file_name(substr(cur, 1, lens[d_cur]))))
+  # days whose records all changed again later are no longer needed
+  for (d in setdiff(names(days), d_cur)) {
+    unlink(file.path(out_dir, "registries", registry, "changes", d), recursive = TRUE)
+    unlink(file.path(private_dir, "registries_private", registry, "changes", d), recursive = TRUE)
+  }
+  days <- days[names(days) %in% d_cur]
+  days <- days[order(names(days))]
+  p_days <- p_days[names(days)]
+  rel <- file.path("registries", registry, "changes", "index.parquet")
+  e$changes <- list(records = nrow(index), index = write_part(index, file.path(out_dir, rel), rel, e$changes$index),
+                    days = unname(days))
+  e$records <- length(ids)
+  e$snapshot_date <- max(date_of, na.rm = TRUE)
+  pe$changes <- list(records = sum(vapply(p_days, \(d) d$records, numeric(1))), days = unname(p_days))
+  private_entries[[registry]] <<- pe
+  log_line(registry, "-", length(ids), "records:", e$base_records, "in", length(e$files), "files written",
+           "with the download of", through, "and", nrow(index), "first downloaded as they are later, on",
+           length(days), "days")
+  list(entry = e, columns = character(0))
+}
+
+# Publishes one registry of a source, a group of files at a time; gives the
+# registry's manifest entry and the columns that have a value in some record
+publish_registry <- function(src, registry) {
+  ix <- src$index[src$index$registry %in% registry & !is.na(src$index$id), , drop = FALSE]
+  ids <- unique(ix$id)
+  if (registry %in% with_changes) {
+    # each record's newest snapshot date
+    o <- order(ix$id, as.character(ix$snapshot_date), method = "radix")
+    last <- o[!duplicated(ix$id[o], fromLast = TRUE)]
+    date_of <- stats::setNames(as.character(ix$snapshot_date[last]), ix$id[last])[ids]
+    e <- old$registries[[registry]]
+    why <- if (is.null(e$base_through)) "no files were written for changes before"
+           else if (nzchar(Sys.getenv("SNAPSHOTS_REBASE"))) "SNAPSHOTS_REBASE is set"
+           else if (min(date_of, na.rm = TRUE) > e$base_through) "a new full download"
+           else if (as.numeric(Sys.Date() - as.Date(e$base_written %||% e$base_through)) > rewrite_every)
+             paste("written more than", rewrite_every, "days ago")
+           else stale_files(src, registry, e, date_of)
+    if (is.null(why)) return(publish_changes(src, registry, ids, date_of, e))
+    log_line(registry, "- every file is written:", why)
+  }
+  len <- prefix_length(ids, registry)
   before <- old$registries[[registry]]$files %||% list()
   names(before) <- vapply(before, \(f) f$path, character(1))
   p_before <- private_entries[[registry]]$files %||% list()
   names(p_before) <- vapply(p_before, \(f) f$path, character(1))
-  files <- p_files <- list()
-  masked <- seen <- in_order <- src_keys <- character(0)
-  records <- private_records <- 0
-  dates <- character(0)
-  for (g in unique(group)) {
-    want <- ids[group[prefix] == g]
-    x <- src$rows(registry, want)
-    x <- x[x$registry %in% registry & !is.na(x$id) & x$id %in% want & !duplicated(x$id), , drop = FALSE]
-    seen <- union(seen, names(x)[!vapply(x, \(v) all(is.na(v)), logical(1))])
-    in_order <- union(in_order, names(x))
-    src_keys <- union(src_keys, unique(x$source))
-    dates <- c(dates, suppressWarnings(max(x$snapshot_date, na.rm = TRUE)))
-    parts <- split_private(x, questions)
-    rm(x)
-    x <- parts$public
-    for (col in setdiff(common, names(x))) x[[col]] <- NA
-    x <- x[, c(common, setdiff(names(x), common)), drop = FALSE]
-    x_prefix <- substr(x$id, 1, len)
-    files <- c(files, lapply(split(seq_len(nrow(x)), x_prefix), \(i) {
-      rel <- file.path("registries", registry, file_name(x_prefix[i[1]]))
-      write_part(x[i, , drop = FALSE], file.path(out_dir, rel), rel, before[[rel]])
-    }))
-    records <- records + nrow(x)
-    # the private part, in files of the same names; a file has the id, the
-    # columns about people, and the original text of the columns changed in
-    # its records
-    p <- parts$private
-    p_prefix <- substr(p$id, 1, len)
-    always <- setdiff(names(p), parts$masked)
-    p_files <- c(p_files, lapply(split(seq_len(nrow(p)), p_prefix), \(i) {
-      rows <- p[i, , drop = FALSE]
-      rows <- rows[, names(rows) %in% always | vapply(rows, \(v) !all(is.na(v)), logical(1)), drop = FALSE]
-      rel <- file.path("registries_private", registry, file_name(p_prefix[i[1]]))
-      write_part(rows, file.path(private_dir, rel), rel, p_before[[rel]])
-    }))
-    private_records <- private_records + nrow(p)
-    masked <- union(masked, parts$masked)
-    rm(x, p, parts)
-    invisible(gc(verbose = FALSE))
-  }
-  files <- unname(files)
-  p_files <- unname(p_files)
+  w <- write_groups(src, registry, ids, len, file.path("registries", registry), before, p_before)
   # files of numbers that are gone
-  unlink(file.path(out_dir, setdiff(names(before), vapply(files, \(f) f$path, character(1)))))
-  unlink(file.path(private_dir, setdiff(names(p_before), vapply(p_files, \(f) f$path, character(1)))))
-  private_entries[[registry]] <<- list(registry = registry, records = private_records, prefix_length = len, files = p_files)
-  log_line(registry, "-", private_records, "records with personal data kept apart; e-mail addresses masked in",
-           if (length(masked)) paste(masked, collapse = ", ") else "no column")
-  log_line(registry, "-", records, "records in", length(files), "files, prefix length", len,
-           sprintf("(%.1f MB, %d groups)", sum(vapply(files, \(f) f$bytes, numeric(1))) / 1e6, max(group)))
+  unlink(file.path(out_dir, setdiff(names(before), vapply(w$files, \(f) f$path, character(1)))))
+  unlink(file.path(private_dir, setdiff(names(p_before), vapply(w$p_files, \(f) f$path, character(1)))))
+  p_entry <- list(registry = registry, records = w$private_records, prefix_length = len, files = w$p_files)
+  log_line(registry, "-", w$private_records, "records with personal data kept apart; e-mail addresses masked in",
+           if (length(w$masked)) paste(w$masked, collapse = ", ") else "no column")
+  log_line(registry, "-", w$records, "records in", length(w$files), "files, prefix length", len,
+           sprintf("(%.1f MB, %d groups)", sum(vapply(w$files, \(f) f$bytes, numeric(1))) / 1e6, w$groups))
   name <- registries$name[match(registry, registries$registry)]
   if (is.na(name)) name <- unname(more_names[registry])
-  list(entry = list(registry = registry, name = name,
-                    sources = unname(lapply(src_keys, \(s) c(key = s, sources[[s]]))),
-                    snapshot_date = max(dates, na.rm = TRUE),
-                    records = records, prefix_length = len, files = files),
-       columns = in_order[in_order %in% seen])
+  entry <- list(registry = registry, name = name,
+                sources = unname(lapply(w$src_keys, \(s) c(key = s, sources[[s]]))),
+                snapshot_date = max(w$dates, na.rm = TRUE),
+                records = w$records, prefix_length = len, files = w$files)
+  if (registry %in% with_changes) {
+    # the large files hold every record now: no changes
+    unlink(file.path(out_dir, "registries", registry, "changes"), recursive = TRUE)
+    unlink(file.path(private_dir, "registries_private", registry, "changes"), recursive = TRUE)
+    entry$base_through <- max(date_of, na.rm = TRUE)
+    entry$base_written <- format(Sys.Date())
+    entry$base_records <- w$records
+    entry$changes <- list(records = 0, days = list())
+    p_entry$changes <- list(records = 0, days = list())
+  }
+  private_entries[[registry]] <<- p_entry
+  list(entry = entry, columns = w$in_order[w$in_order %in% w$seen])
 }
 
 readers <- list(ctgov = read_ctgov, prospero = read_prospero, ictrp = read_ictrp, osf = read_osf)
@@ -502,7 +638,9 @@ for (s in names(readers)) {
   for (r in here) {
     done <- publish_registry(src, r)
     entries[[r]] <- done$entry
-    columns[[s]] <- union(columns[[s]], done$columns)
+    # (a registry with changes gives no columns between rewrites: those of the
+    # last rewrite are kept, see fields.tsv below)
+    if (length(done$columns)) columns[[s]] <- union(columns[[s]], done$columns)
   }
   published <- c(published, here)
   # each number a record has in another registry (its secondary ids)
@@ -584,7 +722,10 @@ manifest <- list(
   lookup = paste("A record of registry R with number N (in the form of metacheck's registration_ids())",
                  "is in registries/R/<the first prefix_length characters of N, with characters other than",
                  "letters, digits and '-' as '_'>.parquet, in the row whose id is N. A number N of registry K",
-                 "given as another registry's secondary id is in registries/crosswalk/K.parquet (key = N)."),
+                 "given as another registry's secondary id is in registries/crosswalk/K.parquet (key = N).",
+                 "A registry whose entry has `changes` (such as ctgov) is updated between full downloads by",
+                 "adding files: look N up first in the file of changes$index (registries/R/changes/index.parquet,",
+                 "columns id and path); when N is there, its current record is in the file at path."),
   common_columns = common,
   registries = entries,
   crosswalk = crosswalk,

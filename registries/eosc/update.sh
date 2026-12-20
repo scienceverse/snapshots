@@ -29,11 +29,7 @@ REMOTE_PRIVATE="eosc-s3:metacheck-private"
 EOSC_URL="https://s3.eu-1.iaas.open-science-cloud.ec.europa.eu/metacheck"
 GITHUB_RAW="https://raw.githubusercontent.com/scienceverse/snapshots"
 DAY="$(date -u +%F)"
-if [ "$SOURCE" = ctgov ]; then
-  DATA="$WORK/runs/ctgov-$(date -u +%Y-%m)"   # ClinicalTrials.gov is downloaded in full each month
-else
-  DATA="$WORK/data"                           # ICTRP, the OSF and PROSPERO add to their stored downloads
-fi
+DATA="$WORK/data"   # every source adds to its stored downloads
 LOG="$WORK/logs/$SOURCE-$(date -u +%Y-%m).log"
 mkdir -p "$DATA" "$WORK/logs"
 exec >>"$LOG" 2>&1
@@ -99,9 +95,6 @@ to_eosc() { # $1 = local folder, $2 = remote folder
 export METACHECK_SNAPSHOT_DIR="$DATA" SNAPSHOTS_OUT_DIR="$PUBLIC" SNAPSHOTS_PRIVATE_DIR="$PRIVATE" \
   SNAPSHOTS_SOURCES="$SOURCE" METACHECK_PATH="$METACHECK"
 unset OSF_PAT GITHUB_PAT
-# earlier months' ClinicalTrials.gov downloads are not needed once a new month's
-# begins (the files made from them are online), and the disk is small
-[ "$SOURCE" = ctgov ] && find "$WORK/runs" -mindepth 1 -maxdepth 1 -type d -name 'ctgov-*' ! -path "$DATA" -exec rm -rf {} +
 free_kb() { df --output=avail -k "$WORK/" | tail -1; }
 say "update of $SOURCE begins; free disk: $(df -h --output=avail "$WORK/" | tail -1)"
 [ "$(free_kb)" -gt 2000000 ] || finish FAILED "less than 2 GB of free disk"
@@ -136,9 +129,11 @@ if [ "${SNAPSHOTS_PUBLISH_ONLY:-}" = 1 ]; then
 else
 case "$SOURCE" in
   ctgov)
-    step "download" Rscript data-raw/ctgov_snapshot.R fetch
+    # the studies changed since the last download; every half year all studies
+    # (ctgov_snapshot.R auto; the download before goes to ctgov/previous)
+    step "download" Rscript data-raw/ctgov_snapshot.R auto
     step "check of the download" Rscript "$CHECKS" ctgov fetch
-    if [ ! -f "$DATA/ctgov/ctgov.parquet" ] || [ -n "$(find "$DATA/ctgov/raw" -newer "$DATA/ctgov/ctgov.parquet" -name 'page_*' | head -1)" ]; then
+    if [ ! -f "$DATA/ctgov/ctgov.parquet" ] || [ -n "$(find "$DATA/ctgov/raw" "$DATA/ctgov/updates" -newer "$DATA/ctgov/ctgov.parquet" -name 'page_*' 2>/dev/null | head -1)" ]; then
       step "table" Rscript data-raw/ctgov_snapshot.R build
     fi ;;
   ictrp)
