@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "databases": {
     "flora": {
       "title": "FORRT Library of Reproduction and Replication Attempts (FLoRA)",
@@ -11,20 +11,9 @@
       "licence": "cc-by-4.0",
       "records_source": 3134,
       "sha256_source": "7327506fd1812b2fd24ab12625f1dd0b4cc0999a5a396d3ae5b0a10accf04121",
-      "summarised_by": "0.6.0.36",
+      "summarised_by": "0.6.0.39",
       "records": 3101,
-      "columns": [
-        "doi_o",
-        "apa_ref_o",
-        "doi_r",
-        "apa_ref_r",
-        "url_r",
-        "title_r",
-        "alt_identifier_r",
-        "outcome",
-        "outcome_quote",
-        "type"
-      ],
+      "columns": ["doi_o", "apa_ref_o", "doi_r", "apa_ref_r", "url_r", "title_r", "alt_identifier_r", "outcome", "outcome_quote", "type"],
       "files": [
         {
           "path": "databases/flora/flora.csv",
@@ -32,7 +21,8 @@
           "sha256": "cd0f9a46936034b2813fde140281d4f843a4390eb1bee646e5c2874e5d0f2f6e",
           "md5": "0394b72183c06ffdc1b5c2acd260015d"
         }
-      ]
+      ],
+      "checked_at": "2026-12-20T04:25:02Z"
     },
     "retractionwatch": {
       "title": "Retraction Watch database (Crossref)",
@@ -42,7 +32,7 @@
       "commit": "1dbe1d041cfe4962a22b2e1a0c3bb8188bd40107",
       "records_source": 74813,
       "sha256_source": "42d1e52935f03ad6a6ffba7873a50587d25f0c9809dc7b5cb71ccef369741fee",
-      "summarised_by": "0.6.0.36",
+      "summarised_by": "0.6.0.39",
       "records": 65757,
       "columns": ["doi", "retractionwatch", "retraction_date"],
       "files": [
@@ -52,7 +42,96 @@
           "sha256": "6d313e2a52b1b6b8c58c01fe6daffd7ebb0e0d6c5f75f0f5807fd48fd929fdf4",
           "md5": "eba73b52653e817f6dc2d0fb25761726"
         }
-      ]
+      ],
+      "checked_at": "2026-12-20T04:25:16Z"
+    },
+    "journals": {
+      "title": "Journal names from Wikidata (for metacheck's ref_accuracy)",
+      "source": "https://qlever.dev/wikidata (Wikidata, items with an ISSN)",
+      "version": "2026-12-20",
+      "prepared_at": "2026-12-20T04:27:16Z",
+      "licence": "cc0-1.0",
+      "sha256_source": "85213680e6622bded1fcf65d8bcfa5e4cef40d1fd3d4ab16687a85853d095574",
+      "summarised_by": "0.6.0.39",
+      "records": 54592,
+      "journal_names": 15064,
+      "links": 7022,
+      "columns": ["title", "item", "name", "from", "to"],
+      "files": [
+        {
+          "path": "databases/journals/journal_names.csv",
+          "bytes": 561964,
+          "sha256": "739fb1dd2e7c39c15d862bdd834ba4ed0e73ccc5cc3cb9d4fee8828d659e09b3",
+          "md5": "9da8fc9a84eeeba1610d1cd5a986d73c"
+        },
+        {
+          "path": "databases/journals/journal_successions.csv",
+          "bytes": 2396324,
+          "sha256": "51137a54157cd199d88786ff3a22bb5d3c38ce6a6f134f62309af85ae17c07cb",
+          "md5": "996916ef40ff48eee2fe01704f4c26d9"
+        },
+        {
+          "path": "databases/journals/journal_links.csv",
+          "bytes": 141086,
+          "sha256": "1051791a8e5b07f19ac15ebdef2d819805cb6518e868bd55bad9695e5377c980",
+          "md5": "6ae351e673acb7572278c12bf24d8498"
+        }
+      ],
+      "checked_at": "2026-12-20T04:27:16Z"
+    },
+    "pps": {
+      "title": "Problematic Paper Screener: fingerprint lists",
+      "source": "https://dbrech.irit.fr/pls/apex/f?p=9999:5::::::",
+      "version": "2026-12-20",
+      "prepared_at": "2026-12-20T04:27:50Z",
+      "licence": "none stated; the Screener invites everyone to screen against its lists",
+      "records": 8356,
+      "columns": ["Fingerprint - Tortured Phrase", "Expected Text", "Nb Retrieved Papers"],
+      "files": [
+        {
+          "path": "databases/pps/tortured.csv",
+          "bytes": 501999,
+          "sha256": "81949088ad986db31d1bb66715a024573ad276b92b7863aa105f9821d435d6c8",
+          "md5": "461995872df308ee76dd629d2e4de632"
+        },
+        {
+          "path": "databases/pps/scigen.csv",
+          "bytes": 18077,
+          "sha256": "3b4009125e6af5ea0d852f727bfea2f054f4685476fb7eb4715be9a597c963ec",
+          "md5": "e5426ea268d65354dc527e4f519c4f0a"
+        },
+        {
+          "path": "databases/pps/mathgen.csv",
+          "bytes": 743423,
+          "sha256": "e2b60e47f78bb993d4b777f349768b8c1abca604c84c815a368aa12190b464f9",
+          "md5": "3ec0b9413d469d81a64fb97b12e564a1"
+        },
+        {
+          "path": "databases/pps/sbir.csv",
+          "bytes": 36244,
+          "sha256": "be9a67ff33fe75dad09f6118f36ab49e650d0c851e5f24dcf579d2366dfb5522",
+          "md5": "f0eff460c0008a197860d0db5a613953"
+        },
+        {
+          "path": "databases/pps/dada.csv",
+          "bytes": 2986,
+          "sha256": "956f18b2429d5aff7e069bdf4872c9849fbcd02801cc87fd7539317cfe6ae97f",
+          "md5": "e75de19a523cf0030820d3a2ca48fa30"
+        },
+        {
+          "path": "databases/pps/suspect.csv",
+          "bytes": 36003,
+          "sha256": "54c8a797210f4954f7e5a3b5e82d152d0cf2a5f78f6cb70322ee64dff73e1e1c",
+          "md5": "5a4fc924badd8fc8f01fc01f266fc2ac"
+        },
+        {
+          "path": "databases/pps/citejacked.csv",
+          "bytes": 2054,
+          "sha256": "35f85efbb3a4d72f838e511c9df9b655b4a63f409e6a8c018d1ebcf0e90016af",
+          "md5": "f7f1974da8abd2d7e2aef3ecdf0cdd83"
+        }
+      ],
+      "checked_at": "2026-12-20T04:27:50Z"
     }
   }
 }
