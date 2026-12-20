@@ -9,6 +9,8 @@
 # uploads them to the four places that hold the snapshots:
 #   public:  GitHub scienceverse/snapshots, branch data   and  EOSC container metacheck
 #   private: GitHub scienceverse/snapshots-private, main  and  EOSC container metacheck-private
+# A registry update then rebuilds the search database of every registry
+# (search_db.R) in the EOSC container's folder search/.
 # Personal contact information goes to the private places only. A failed step
 # stops the update; nothing is uploaded before every check has passed, and a
 # run started again goes on where the stored downloads end. One update runs at
@@ -177,9 +179,29 @@ step "public files to the EOSC" to_eosc "$PUBLIC/registries" "$REMOTE/registries
 step "lookups at the EOSC" Rscript "$CHECKS" "$SOURCE" online "$EOSC_URL"
 step "lookups at GitHub" Rscript "$CHECKS" "$SOURCE" online "$GITHUB_RAW/$COMMIT"
 
-# 5. tidy up: the history the pushes left here
+# 5. the search database of every registry's public records (search_db.R),
+# which the Scienceverse Database website searches in the browser, to the
+# EOSC container's folder search/: the chunks of the new database, then its
+# description (asked of the server each time), then the old chunks removed.
+# The published files are already online: a failure here is reported with the
+# update, which does not count as failed for it.
+SEARCH="$WORK/search"
+search_db() {
+  SQLITE_TMPDIR="$WORK" Rscript "$CODE/registries/search_db.R" "$PUBLIC/registries" "$SEARCH" &&
+    rclone copy "$SEARCH" "$REMOTE/search" --exclude registrations.json --transfers 8 &&
+    rclone copyto "$SEARCH/registrations.json" "$REMOTE/search/registrations.json" --header-upload "Cache-Control: no-cache" &&
+    rclone sync "$SEARCH" "$REMOTE/search" --exclude registrations.json &&
+    # the first chunk the description names is online and is an SQLite database
+    curl -sf -r 0-15 "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["urlPrefix"] + "000.png")' "$SEARCH/registrations.json")" |
+      grep -q "SQLite format 3"
+}
+SEARCH_NOTE=""
+say "start: search database"
+search_db || { say "WARNING: the search database was not updated"; SEARCH_NOTE="; WARNING: the search database was not updated"; }
+
+# 6. tidy up: the history the pushes left here
 fresh_copy "$PUBLIC" data || true
 fresh_copy "$PRIVATE" main || true
-WARN=""
-[ "$(free_kb)" -gt 5000000 ] || WARN="; WARNING: less than 5 GB of free disk"
+WARN="$SEARCH_NOTE"
+[ "$(free_kb)" -gt 5000000 ] || WARN="$WARN; WARNING: less than 5 GB of free disk"
 finish OK "$SUMMARY; free disk: $(df -h --output=avail "$WORK/" | tail -1 | tr -d ' ')$WARN"

@@ -171,6 +171,20 @@ example `rclone sync bucket/registries <remote>:<bucket>/registries`.
 `SNAPSHOTS_SOURCES` (such as `ictrp`) publishes only some sources; the other
 registries' files, index entries and crosswalk rows are kept as they are.
 
+## Search database
+
+`registries/search_db.R` makes one SQLite database of the common columns of
+every public record of every registry, with a word index of the number,
+title, conditions, interventions, outcomes and sponsor. The Registrations
+tab of the [Scienceverse Database](https://www.scienceverse.org/scienceverse-database/)
+searches it in the browser, which reads only the parts of the file a search
+needs. It is in the EOSC container's folder `search/`:
+`registrations.json` describes it, and the database itself is cut into
+chunks of 10 MB, `registrations.<tag>.sqlite3.000.png` and onwards, whose
+names change with each build. The EOSC computer makes it again after each
+registry update (`registries/eosc/update.sh`). The script's comments list
+its tables.
+
 ## Status
 
 **Available now**, temporarily from GitHub: ClinicalTrials.gov (616,522
