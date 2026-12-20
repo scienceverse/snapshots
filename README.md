@@ -179,6 +179,7 @@ in progress; they play no part in the snapshots.
 | `registries/eosc/checks.R` | the checks `update.sh` runs: that a ClinicalTrials.gov download is complete, that the new files are complete and match their checksums, and that 200 records can be looked up at each public address |
 | `registries/eosc/snapshots-update@.service` | the systemd service (a description of a program for Linux's service manager) that runs `update.sh <source>` as user `ubuntu` |
 | `registries/eosc/snapshots-ctgov.timer`, `-ictrp.timer`, `-osf.timer`, `-databases.timer`, `-prospero.timer` | the systemd timers (schedules kept by Linux's service manager) that start the service for each source |
+| `registries/eosc/site_code.sh`, `snapshots-sitecode.service`, `snapshots-sitecode.timer` | not a registry: copies the code search and the variables of the Scienceverse Database website from its GitHub release `code-index` to the EOSC container, every 2 hours (see "The website's code search and variables") |
 | `databases/publish.R` | fetches the smaller databases (FLoRA, Retraction Watch, Wikidata journal names, the Problematic Paper Screener's lists), checks them, and writes `databases/` with its `manifest.json`; with the argument `online <address>` it checks that the files at a public address are the ones written |
 
 The download scripts themselves are not in this repository. They are in
@@ -313,9 +314,39 @@ running again.
 | `snapshots-osf.timer` | Thursday, 03:00 | `update.sh osf` | OSF Registries |
 | `snapshots-ctgov.timer` | Saturday, 03:00 | `update.sh ctgov` | ClinicalTrials.gov |
 | `snapshots-prospero.timer` | the 15th of each month, 03:00 | `update.sh prospero` | PROSPERO; **not installed** on the EOSC computer, so it does not run |
+| `snapshots-sitecode.timer` | every 2 hours, at :20 | `site_code.sh` (through `snapshots-sitecode.service`) | the Scienceverse Database website's code search and variables in the container (see below) |
 
 Only one update runs at a time. A second one waits for the lock, for at
-most 12 hours, and then gives up and reports a failure.
+most 12 hours, and then gives up and reports a failure. `site_code.sh` has
+its own lock and runs beside the updates.
+
+### The website's code search and variables
+
+The Scienceverse Database website (scienceverse/scienceverse-database, on
+GitHub Pages) has a search of the studies' code and a search of their
+variables. The code search is a database file of about 320 MB in pieces of
+10 MB, plus the code texts in about 3,400 small files; the variables are two
+files of together about 325 MB (`vars.json` and `vars_stats.json`). Together
+they were most of the website, while GitHub Pages allows at most 1 GB. The
+website's nightly build therefore puts them, packed, on the release
+`code-index` of that repository: `code-index.tar.gz` and `vars-index.tar`,
+each followed by its checksum (`.sha256`). `registries/eosc/site_code.sh`,
+run every 2 hours on the EOSC computer, compares each checksum with the one
+it copied last. When one is new, it downloads and checks the packed file,
+unpacks it, checks that every piece is there, and copies the pieces to the
+public container `metacheck`: the code search to `site-code/`, the variables
+to `site-vars/`. The variables are stored compressed (gzip, about 30 MB) and
+sent with `Content-Encoding: gzip`, so that a browser unpacks them itself.
+Last it writes the descriptions that the website reads first,
+`site-code/code.json` and `site-vars/vars.json`, with the full addresses of
+the pieces and `Cache-Control: no-cache`. The pieces' names carry a tag that
+changes whenever their content changes, so a new index never replaces a file
+that an open page reads; the pieces of the index before stay, older ones are
+removed. Each run writes one line to `status/sitecode_update.txt` and
+`~/snapshots_work/last_sitecode.txt`, and its output to
+`~/snapshots_work/logs/sitecode-<year>-<month>.log`. Nothing in them is
+personal: the code is what the studies shared, the variables their names,
+labels and statistics.
 
 ### What one update does
 
@@ -524,6 +555,7 @@ needs. The script's opening comments list its tables.
 |---|---|
 | An update failed | Read the line in `status/<source>_update.txt` or `~/snapshots_work/last_<source>.txt`, then the end of `~/snapshots_work/logs/<source>-<year>-<month>.log`, which names the step. Fix the cause and start the update again: `sudo systemctl start snapshots-update@<source>.service`, or run `~/snapshots_work/snapshots/registries/eosc/update.sh <source>` as `ubuntu`. Downloads go on where they stopped. |
 | The upload failed after the table was built | Run `SNAPSHOTS_PUBLISH_ONLY=1 ~/snapshots_work/snapshots/registries/eosc/update.sh <source>`: it skips the download and publishes the table that is there. |
+| The website's code search or variables were not copied | Read `status/sitecode_update.txt`, then `~/snapshots_work/logs/sitecode-<year>-<month>.log`. A wrong checksum usually means the release was being replaced; the next run tries again. To copy the same index again, remove `~/snapshots_work/site_code/done_code.sha256` (or `done_vars.sha256`) and run `sudo systemctl start snapshots-sitecode.service`. |
 | "waited 12 hours for another update" | Another update is still running, or has hung. Check with `systemctl list-units 'snapshots-update@*'` and look in its log. |
 | "less than 2 GB of free disk" | Free space on `/mnt/fast`. The largest items are the stored downloads in `~/snapshots_work/data/`; `ctgov/previous/` holds the ClinicalTrials.gov downloads made before the current full download and is not used by the updates. |
 | "no private index file" | `~/snapshots_work/private/registries_private/manifest.json` is missing: the copy of snapshots-private failed. Check that the deploy key still works (`ssh -T github-snapshots-private`). |
