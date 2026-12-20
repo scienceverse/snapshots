@@ -1,0 +1,10 @@
+[Unit]
+Description=Every 2 hours: a new Scienceverse Database code search to the EOSC container
+
+[Timer]
+OnCalendar=*-*-* 00/2:20:00 UTC
+Persistent=true
+Unit=snapshots-sitecode.service
+
+[Install]
+WantedBy=timers.target

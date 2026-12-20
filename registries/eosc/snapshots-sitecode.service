@@ -1,0 +1,10 @@
+[Unit]
+Description=Copy of the Scienceverse Database code search to the EOSC container (registries/eosc/site_code.sh)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+TimeoutStartSec=2h
+ExecStart=/home/ubuntu/snapshots_work/snapshots/registries/eosc/site_code.sh
