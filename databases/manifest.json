@@ -13,7 +13,18 @@
       "sha256_source": "7327506fd1812b2fd24ab12625f1dd0b4cc0999a5a396d3ae5b0a10accf04121",
       "summarised_by": "0.6.0.39",
       "records": 3101,
-      "columns": ["doi_o", "apa_ref_o", "doi_r", "apa_ref_r", "url_r", "title_r", "alt_identifier_r", "outcome", "outcome_quote", "type"],
+      "columns": [
+        "doi_o",
+        "apa_ref_o",
+        "doi_r",
+        "apa_ref_r",
+        "url_r",
+        "title_r",
+        "alt_identifier_r",
+        "outcome",
+        "outcome_quote",
+        "type"
+      ],
       "files": [
         {
           "path": "databases/flora/flora.csv",
@@ -22,7 +33,7 @@
           "md5": "0394b72183c06ffdc1b5c2acd260015d"
         }
       ],
-      "checked_at": "2026-12-20T04:25:02Z"
+      "checked_at": "2026-12-20T05:00:57Z"
     },
     "retractionwatch": {
       "title": "Retraction Watch database (Crossref)",
@@ -34,7 +45,11 @@
       "sha256_source": "42d1e52935f03ad6a6ffba7873a50587d25f0c9809dc7b5cb71ccef369741fee",
       "summarised_by": "0.6.0.39",
       "records": 65757,
-      "columns": ["doi", "retractionwatch", "retraction_date"],
+      "columns": [
+        "doi",
+        "retractionwatch",
+        "retraction_date"
+      ],
       "files": [
         {
           "path": "databases/retractionwatch/retractionwatch.csv",
@@ -43,7 +58,7 @@
           "md5": "eba73b52653e817f6dc2d0fb25761726"
         }
       ],
-      "checked_at": "2026-12-20T04:25:16Z"
+      "checked_at": "2026-12-20T05:00:58Z"
     },
     "journals": {
       "title": "Journal names from Wikidata (for metacheck's ref_accuracy)",
@@ -56,7 +71,13 @@
       "records": 54592,
       "journal_names": 15064,
       "links": 7022,
-      "columns": ["title", "item", "name", "from", "to"],
+      "columns": [
+        "title",
+        "item",
+        "name",
+        "from",
+        "to"
+      ],
       "files": [
         {
           "path": "databases/journals/journal_names.csv",
@@ -77,7 +98,7 @@
           "md5": "6ae351e673acb7572278c12bf24d8498"
         }
       ],
-      "checked_at": "2026-12-20T04:27:16Z"
+      "checked_at": "2026-12-20T05:03:05Z"
     },
     "pps": {
       "title": "Problematic Paper Screener: fingerprint lists",
@@ -86,7 +107,11 @@
       "prepared_at": "2026-12-20T04:27:50Z",
       "licence": "none stated; the Screener invites everyone to screen against its lists",
       "records": 8356,
-      "columns": ["Fingerprint - Tortured Phrase", "Expected Text", "Nb Retrieved Papers"],
+      "columns": [
+        "Fingerprint - Tortured Phrase",
+        "Expected Text",
+        "Nb Retrieved Papers"
+      ],
       "files": [
         {
           "path": "databases/pps/tortured.csv",
@@ -131,7 +156,7 @@
           "md5": "f7f1974da8abd2d7e2aef3ecdf0cdd83"
         }
       ],
-      "checked_at": "2026-12-20T04:27:50Z"
+      "checked_at": "2026-12-20T05:03:39Z"
     }
   }
 }
