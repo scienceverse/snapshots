@@ -21,6 +21,9 @@ CODE="$WORK/snapshots"            # snapshots main: publish.R, private.R, these 
 PUBLIC="$WORK/public"             # snapshots data: registries/ (git, shallow)
 PRIVATE="$WORK/private"           # snapshots-private main: registries_private/ (git)
 METACHECK="$HOME/metacheck"       # metacheck dev: the download scripts
+# the databases update may use a copy of its own, while the functions it needs
+# are on a branch not yet in dev (the copy follows that branch with git pull)
+if [ "$SOURCE" = databases ] && [ -d "$HOME/metacheck-databases" ]; then METACHECK="$HOME/metacheck-databases"; fi
 REMOTE="eosc-s3:metacheck"
 REMOTE_PRIVATE="eosc-s3:metacheck-private"
 EOSC_URL="https://s3.eu-1.iaas.open-science-cloud.ec.europa.eu/metacheck"
