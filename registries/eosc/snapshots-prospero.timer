@@ -1,8 +1,8 @@
 [Unit]
-Description=Monthly update of the prospero registry snapshot
+Description=Daily update of the prospero registry snapshot
 
 [Timer]
-OnCalendar=*-*-15 03:00:00 UTC
+OnCalendar=*-*-* 01:00:00 UTC
 Persistent=true
 Unit=snapshots-update@prospero.service
 
