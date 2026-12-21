@@ -655,3 +655,41 @@ osf	OSF API v2	attributes.registration_responses		attach_a_file_that_describes_y
 osf	OSF API v2	attributes.registration_responses		briefly_describe_your_familiarity_or_knowledge_of_the_data_that_you_reanalyzed		the answers to the questions metacheck reads into this field
 osf	OSF API v2	attributes.registration_responses		preregistration_update		the answers to the questions metacheck reads into this field
 osf	OSF API v2	attributes.registration_responses		update_details		the answers to the questions metacheck reads into this field
+aspredicted	AsPredicted PDF (2015-)			id		the code in the PDF's address
+aspredicted	AsPredicted PDF (2015-)			url		the PDF's address
+aspredicted	AsPredicted PDF (2015-)			title		the title at the top of the PDF
+aspredicted	AsPredicted PDF (2015-)	PDF	Created	date_created		the day in Created (the time is in created_raw)
+aspredicted	AsPredicted PDF (2015-)	PDF	Data collection. Have any data been collected for this study already?	existing_data_explanation		
+aspredicted	AsPredicted PDF (2015-)	PDF	Hypothesis. What's the main question being asked or hypothesis being tested in this study?	research_questions		
+aspredicted	AsPredicted PDF (2015-)	PDF	Dependent variable. Describe the key dependent variable(s) specifying how they will be measured.	design_dependent_variables		
+aspredicted	AsPredicted PDF (2015-)	PDF	Conditions. How many and which conditions will participants be assigned to?	study_design_overview		
+aspredicted	AsPredicted PDF (2015-)	PDF	Analyses. Specify exactly which analyses you will conduct to examine the main question/hypothesis.	statistical_tests		
+aspredicted	AsPredicted PDF (2015-)	PDF	Outliers and Exclusions. Describe exactly how outliers will be defined and handled, and your precise rule(s) for excluding observations.	outliers_and_exclusions		
+aspredicted	AsPredicted PDF (2015-)	PDF	Secondary analyses (form version 1.05)	exploratory_analyses		
+aspredicted	AsPredicted PDF (2015-)	PDF	Sample Size. How many observations will be collected or what will determine sample size?	sample_size_text		the full answer about the sample size
+aspredicted	AsPredicted PDF (2015-)	PDF	Other. Anything else you would like to pre-register?	additional_comments		
+aspredicted	AsPredicted PDF (2015-)	PDF	The form's version, in the foot of each page	template_version		
+aspredicted	AsPredicted PDF (2015-)			AP_anonymous		
+aspredicted	AsPredicted PDF (2015-)			AP_number		
+aspredicted	AsPredicted PDF (2015-)			AP_bundle		
+aspredicted	AsPredicted PDF (2015-)			AP_public		
+aspredicted	AsPredicted PDF (2015-)			public_date		
+aspredicted	AsPredicted PDF (2015-)			public_label		
+aspredicted	AsPredicted PDF (2015-)			created_raw		
+aspredicted	AsPredicted PDF (2015-)			public_raw		
+aspredicted	AsPredicted PDF (2015-)			n_questions		
+aspredicted	AsPredicted PDF (2015-)			form		
+aspredicted	AsPredicted PDF (2015-)			pages		
+aspredicted	AsPredicted PDF (2015-)			title_lines		
+aspredicted	AsPredicted PDF (2015-)			footer_text		
+aspredicted	AsPredicted PDF (2015-)			footer_url		
+aspredicted	AsPredicted PDF (2015-)			footer_archive_url		
+aspredicted	AsPredicted PDF (2015-)			pdf_producer		
+aspredicted	AsPredicted PDF (2015-)			pdf_created		
+aspredicted	AsPredicted PDF (2015-)			file_size		
+aspredicted	AsPredicted PDF (2015-)			pdf_generated		
+aspredicted	AsPredicted PDF (2015-)			backup_name		
+aspredicted	AsPredicted PDF (2015-)			template_name		always AsPredicted
+aspredicted	AsPredicted PDF (2015-)			date_registered		the day the preregistration was made
+aspredicted	AsPredicted PDF (2015-)			sample_size		only when the whole answer is a number
+aspredicted	AsPredicted PDF (2015-)			registered_prospectively		TRUE when the answer about data collection begins with No; NA for It's complicated
