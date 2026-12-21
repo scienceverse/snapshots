@@ -202,6 +202,7 @@ registries/
   omon/ pactr/ rebec/ repec/
   rpcec/ slctr/ tctr/ umin/     16 registries from the WHO ICTRP, 926 files
   osf/2c.parquet ...            OSF Registries, 1,023 files
+  prospero/CRD42011001.parquet ...  PROSPERO, 1,944 files
   osf_questions.parquet         the wording of each OSF template's questions
   osf_templates.parquet         each OSF template as the OSF gives it
   crosswalk/euctr.parquet ...   30 files: numbers given as secondary ids, by registry
@@ -224,12 +225,12 @@ What is in the snapshots now (from `registries/manifest.json`):
 | ClinicalTrials.gov | 1 (`ctgov`) | 616,730 | 801 | 920 MB | weekly, Saturday |
 | WHO ICTRP | 16 (see registries/README.md) | 496,546 | 926 | 324 MB | weekly, Monday |
 | OSF Registries | 1 (`osf`) | 330,207 | 1,023 | 2.6 GB | weekly, Thursday |
-| **Total** | 18 | 1,443,483 | 2,750 | 3.9 GB | |
+| PROSPERO | 1 (`prospero`) | 531,727 | 1,944 | 0.9 GB | daily |
+| AsPredicted | 1 (`aspredicted`) | 60,583 | 1,025 | 0.1 GB | by hand |
+| **Total** | 20 | 2,035,793 | 5,719 | 4.9 GB | |
 
-PROSPERO has been downloaded on the EOSC computer but is not published: its
-timer is in this repository but is not installed on the EOSC computer, and
-`registries/` holds no PROSPERO files. The crosswalk holds 88,970 numbers in
-30 files.
+PROSPERO and AsPredicted were first published on 21 December 2026. The crosswalk holds 88,992
+numbers in 30 files.
 
 Each update adds new commits (saved versions) to the `data` branch. Do not
 rely on commit ids to find a version; use `registries/manifest.json` and
@@ -310,15 +311,22 @@ running again.
 | Timer | When | Runs | What it updates |
 |---|---|---|---|
 | `snapshots-databases.timer` | every day, 05:00 | `update.sh databases` | `databases/` (after FORRT's nightly build of FLoRA) |
-| `snapshots-ictrp.timer` | Monday, 03:00 | `update.sh ictrp` | the 16 registries from the WHO ICTRP |
+| `snapshots-ictrp.timer` | Monday, 03:00 | `update.sh ictrp` | the 16 registries from the WHO ICTRP: trials registered in the last 90 days |
+| `snapshots-ictrp-check.timer` | 2 January, April, July and October, 07:00 | `update.sh ictrp-check` | the same registries: every trial exported again and compared with the table, to find trials changed after their registration (about ten hours of downloads), then the ictrp update |
 | `snapshots-osf.timer` | Thursday, 03:00 | `update.sh osf` | OSF Registries |
 | `snapshots-ctgov.timer` | Saturday, 03:00 | `update.sh ctgov` | ClinicalTrials.gov |
-| `snapshots-prospero.timer` | every day, 19:00 | `update.sh prospero` | PROSPERO; **not installed** on the EOSC computer, so it does not run |
+| `snapshots-prospero.timer` | every day, 19:00 | `update.sh prospero` | PROSPERO: the reviews registered since the last update |
 | `snapshots-sitecode.timer` | every 2 hours, at :20 | `site_code.sh` (through `snapshots-sitecode.service`) | the Scienceverse Database website's code search and variables in the container (see below) |
 
 Only one update runs at a time. A second one waits for the lock, for at
 most 12 hours, and then gives up and reports a failure. `site_code.sh` has
-its own lock and runs beside the updates.
+its own lock and runs beside the updates. The downloads of the three-monthly
+ICTRP check also run beside the other updates, as they take many hours and
+change nothing but their own folder (`data/ictrp/check/<day>/`); the check
+waits for its turn only when its downloads are done. WHO agreed to one
+request at a time, so the check and the weekly ICTRP download share a lock
+of their own (`~/snapshots_work/who.lock`): a weekly update that starts
+while the check downloads makes its table without downloading.
 
 ### The website's code search and variables
 
@@ -378,9 +386,19 @@ place that missed an earlier upload gets it now.
    | Source | Download | Build |
    |---|---|---|
    | `ctgov` | `ctgov_snapshot.R auto`: the studies changed since the last download; every 182 days all studies again; then `checks.R ctgov fetch` checks that every download is complete | `ctgov_snapshot.R build`, only when a download is newer than the table |
-   | `ictrp` | `ictrp_snapshot.R update` (the months of the last 90 days again) and `gaps` (any days no stored export covers) | `ictrp_snapshot.R build`, Parquet only |
+   | `ictrp` | `ictrp_snapshot.R update` (the months of the last 90 days again) and `gaps` (any days no stored export covers) | `ictrp_snapshot.R build`, Parquet only; it takes the exports of a finished check |
+   | `ictrp-check` | first `ictrp_snapshot.R check` (every trial of the 16 registries again, by the start of its number; then a comparison with the table), then as `ictrp` | as `ictrp` |
    | `osf` | `osf_snapshot.R update` (registrations made since the last download), `templates` (the questions of each template), `contributors` (long lists of contributors) | `osf_snapshot.R build` |
-   | `prospero` | `prospero_snapshot.R list` and `fetch` (new reviews only) | `prospero_snapshot.R build`, with 2 processor cores |
+   | `prospero` | `prospero_snapshot.R list` and `fetch` (new reviews only) | `prospero_snapshot.R build`, with 2 processor cores, Parquet only: only the folders of downloads with new reviews are read |
+
+   The ICTRP check writes `data/ictrp/check/<day>/report.txt`: per registry
+   the trials compared, changed, new and not covered, and the number of trials
+   changed per item. It is copied to `status/ictrp_check_report.txt` in the
+   EOSC container. `changes.parquet` beside it lists every changed item with
+   its old and new text, and `old_versions.parquet` keeps the replaced rows.
+   When more than a fifth of the compared trials changed, the check's exports
+   are not taken into the table and the log says so; after reading the
+   report, `ICTRP_CHECK_ACCEPT=1 update.sh ictrp` takes them.
 
    With `SNAPSHOTS_PUBLISH_ONLY=1` this step is skipped, and the table that
    is already there is published.

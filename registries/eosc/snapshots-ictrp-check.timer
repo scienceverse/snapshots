@@ -1,0 +1,10 @@
+[Unit]
+Description=Three-monthly check of every trial of the ictrp registry snapshot
+
+[Timer]
+OnCalendar=*-01,04,07,10-02 07:00:00 UTC
+Persistent=true
+Unit=snapshots-update@ictrp-check.service
+
+[Install]
+WantedBy=timers.target
