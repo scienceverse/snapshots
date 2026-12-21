@@ -1,7 +1,7 @@
 {
   "topic": "registries",
   "layout_version": 1,
-  "generated": "2026-12-21T18:16:35Z",
+  "generated": "2026-12-21T21:17:09Z",
   "lookup": "A record of registry R with number N (in the form of metacheck's registration_ids()) is in registries/R/<the first prefix_length characters of N, with characters other than letters, digits and '-' as '_'>.parquet, in the row whose id is N. A number N of registry K given as another registry's secondary id is in registries/crosswalk/K.parquet (key = N). A registry whose entry has `changes` (such as ctgov) is updated between full downloads by adding files: look N up first in the file of changes$index (registries/R/changes/index.parquet, columns id and path); when N is there, its current record is in the file at path.",
   "common_columns": ["id", "registry", "source", "url", "title", "date_registered", "date_start", "registered_prospectively", "days_registered_after_start", "sample_size", "sample_size_text", "primary_outcomes", "secondary_outcomes", "conditions", "interventions", "study_type", "status", "sponsor", "countries", "secondary_ids", "date_last_update", "snapshot_date"],
   "registries": {
@@ -25914,7 +25914,7 @@
         }
       ],
       "snapshot_date": "2026-12-21",
-      "records": 531727,
+      "records": 534396,
       "prefix_length": 11,
       "files": [
         {
@@ -37623,10 +37623,10 @@
         },
         {
           "path": "registries/prospero/CRD42025102.parquet",
-          "records": 3730,
-          "bytes": 3526778,
-          "sha256": "e153073102286e4b595cf2bdf404791544d2023b6c9f0208511d85353028bdfe",
-          "data_hash": "6feb5b33c2a7d842"
+          "records": 3731,
+          "bytes": 3527022,
+          "sha256": "fe13c1616eb8367c4a9f0a60bd5134136f71d5878458026e284569b3add89da1",
+          "data_hash": "2c82df7783d6c820"
         },
         {
           "path": "registries/prospero/CRD42025103.parquet",
@@ -37637,17 +37637,17 @@
         },
         {
           "path": "registries/prospero/CRD42025104.parquet",
-          "records": 3474,
-          "bytes": 3353923,
-          "sha256": "009bb1c31b10df0220faefe8fffd6a62849b4507a92158f8eea40f0554725742",
-          "data_hash": "a405e39baf1452e0"
+          "records": 3475,
+          "bytes": 3355324,
+          "sha256": "8d9ceb155da814b4ee5c5adb265ae89e214282c27c52fdf6e7b5324e65d7ae63",
+          "data_hash": "0214785ed7272ee2"
         },
         {
           "path": "registries/prospero/CRD42025105.parquet",
-          "records": 3417,
-          "bytes": 3306565,
-          "sha256": "610c693b6e653bb684a8b1120015d391f23c3b04bca7df6a8323467991a83f68",
-          "data_hash": "c6e20b6d9921a18c"
+          "records": 3418,
+          "bytes": 3307651,
+          "sha256": "6764cff481072d79cdeccceecd6d8e5432f1bd81d577c7a29dea902940686336",
+          "data_hash": "f6b6b7184b748549"
         },
         {
           "path": "registries/prospero/CRD42025106.parquet",
@@ -37700,38 +37700,38 @@
         },
         {
           "path": "registries/prospero/CRD42025113.parquet",
-          "records": 3724,
-          "bytes": 3810288,
-          "sha256": "b09f2c1f9def28c5172940c512b430847beb33ecc3d8105eed24c33523e2088b",
-          "data_hash": "0f6cf432cfe9d61b"
+          "records": 3725,
+          "bytes": 3811814,
+          "sha256": "a5b69f34452dd02ff6562efffc863b677280d6f013a17053df317b4f3385ae28",
+          "data_hash": "0b6c757315134ecd"
         },
         {
           "path": "registries/prospero/CRD42025114.parquet",
-          "records": 3533,
-          "bytes": 3637176,
-          "sha256": "62992a20b92e1b9e80a201d51e13d9f45f4265f7c76a6f47d9677412a19355e2",
-          "data_hash": "a8ccff4f784cf20a"
+          "records": 3535,
+          "bytes": 3639414,
+          "sha256": "86df64a3c677c9967c60e0d3aaf54397e23526d7800fd0057cc7049ceded3524",
+          "data_hash": "831d463e6331415f"
         },
         {
           "path": "registries/prospero/CRD42025115.parquet",
-          "records": 3580,
-          "bytes": 3665511,
-          "sha256": "454b5c4eba76c535f637ad7b8a46b85fba8fef1c73010e08b6f1cf4c6c091a04",
-          "data_hash": "ca4aa84b4c495e9f"
+          "records": 3581,
+          "bytes": 3666841,
+          "sha256": "3f15aa7939a5577447ca6968f984ddb92c7f24af683a716f901aa80d90bed267",
+          "data_hash": "a3d067fef0845f08"
         },
         {
           "path": "registries/prospero/CRD42025116.parquet",
-          "records": 3676,
-          "bytes": 3908910,
-          "sha256": "bceab1b8977e3d72fde4b44953a467b820bc6f951d369163f10f6ecc19d759b5",
-          "data_hash": "4f861824789ad445"
+          "records": 3677,
+          "bytes": 3909803,
+          "sha256": "ba7e41d545503c45ebab08775f3ab12283f1df64dfc85db4e6cbe39787de28f0",
+          "data_hash": "0f5bda9b60858dcb"
         },
         {
           "path": "registries/prospero/CRD42025117.parquet",
-          "records": 3595,
-          "bytes": 3840834,
-          "sha256": "5f139d0acd2ac0c0c0eea0ec279ce6c838a66a02f38312d5de3ea765ad82063f",
-          "data_hash": "f23a8a75000e79d2"
+          "records": 3597,
+          "bytes": 3842956,
+          "sha256": "c920342c496655294153d5e09dbbf395d491823c099b71fc3d5aadc48b4e594a",
+          "data_hash": "cc35c3da069b6c85"
         },
         {
           "path": "registries/prospero/CRD42025118.parquet",
@@ -37749,10 +37749,10 @@
         },
         {
           "path": "registries/prospero/CRD42025120.parquet",
-          "records": 647,
-          "bytes": 825441,
-          "sha256": "1476b524cc0708b4b0c4499e2437b1365d3e3eca6479d36e1ed583b23779cc42",
-          "data_hash": "37a05e9b50a9e9a2"
+          "records": 648,
+          "bytes": 826231,
+          "sha256": "3dc63a221ba8abb88053272a6401fd9d3458ea74d3cf3427cb19f040505c79b2",
+          "data_hash": "d1040116f3b9c6e1"
         },
         {
           "path": "registries/prospero/CRD42025121.parquet",
@@ -37770,17 +37770,17 @@
         },
         {
           "path": "registries/prospero/CRD42025123.parquet",
-          "records": 3588,
-          "bytes": 3929719,
-          "sha256": "eee873e4ea7422f48310566878274df1d6631f41d01bb46087bc83cef90c2869",
-          "data_hash": "e49a062a91869cb2"
+          "records": 3589,
+          "bytes": 3930424,
+          "sha256": "12687a8191813c910632dc269d826f92af22c014950d3a21009ce218a33de789",
+          "data_hash": "d74a28f26dd5ff3e"
         },
         {
           "path": "registries/prospero/CRD42025124.parquet",
-          "records": 3677,
-          "bytes": 4192238,
-          "sha256": "9eeca3a7b6e69e3b0999549672ddfac036d009f9107fdbd01e5b632b8282d9fe",
-          "data_hash": "f0033609724638e0"
+          "records": 3680,
+          "bytes": 4196792,
+          "sha256": "fe48fa6b7f195c4fac24c059f1b682341f9d89f6a5fa29f155d680e5880d66ac",
+          "data_hash": "101bab0b394aec0f"
         },
         {
           "path": "registries/prospero/CRD42025125.parquet",
@@ -37791,17 +37791,17 @@
         },
         {
           "path": "registries/prospero/CRD42025126.parquet",
-          "records": 1809,
-          "bytes": 1975863,
-          "sha256": "88b22cca443e721e36fe0c5491f71a38fade97005b9a3db45443222467b618ae",
-          "data_hash": "92c1825988a2bed4"
+          "records": 1810,
+          "bytes": 1978905,
+          "sha256": "873de6f56d8e40cfa9406fd94cb5c25259307da21f4e6ada1db83f3f19c9b2d5",
+          "data_hash": "79bbd087d78afde9"
         },
         {
           "path": "registries/prospero/CRD42025127.parquet",
-          "records": 2701,
-          "bytes": 2894605,
-          "sha256": "8af69106b4acb8aefaaa24d7f5163fe5c95c1a6d6542a8f9767167fa2ca7015d",
-          "data_hash": "294b15c78bd09a0b"
+          "records": 2702,
+          "bytes": 2895427,
+          "sha256": "65b12d8f09924c2d322a613a41ab393043bdec673cb3fa44587517155a00b220",
+          "data_hash": "b0eb568decb33db7"
         },
         {
           "path": "registries/prospero/CRD42025159.parquet",
@@ -39205,10 +39205,10 @@
         },
         {
           "path": "registries/prospero/CRD42026056.parquet",
-          "records": 8,
-          "bytes": 73433,
-          "sha256": "3a3d10360c2770514933f0c01c5c67c34d9ac566f3f8d8ab968d51fc2278bfd5",
-          "data_hash": "4307d1ee2402ab08"
+          "records": 9,
+          "bytes": 73986,
+          "sha256": "9269af6948f5fbe895f05bb390288477adbd451a5f7921cf8d31020c6ad07244",
+          "data_hash": "6dfaf0a5384d3e2b"
         },
         {
           "path": "registries/prospero/CRD42026057.parquet",
@@ -39275,10 +39275,10 @@
         },
         {
           "path": "registries/prospero/CRD42026127.parquet",
-          "records": 1385,
-          "bytes": 1547224,
-          "sha256": "81c8e7908ffe3332c7609ea8144c26d374981062a386c59cb5a134b1d91f46ef",
-          "data_hash": "07077ad532ed477b"
+          "records": 1386,
+          "bytes": 1547610,
+          "sha256": "a3018dbb108820ada43126cd8e731970f3bfd7dc4c78ef561bd9fb1ad6668ccf",
+          "data_hash": "4e8617c1efcea02e"
         },
         {
           "path": "registries/prospero/CRD42026128.parquet",
@@ -39289,17 +39289,17 @@
         },
         {
           "path": "registries/prospero/CRD42026129.parquet",
-          "records": 3945,
-          "bytes": 4272743,
-          "sha256": "77824467ecf1b2ffde2635218bb9517ce6e94d5c90a60cfd94f3131908494b4c",
-          "data_hash": "45a32fcfc9ecda2a"
+          "records": 3947,
+          "bytes": 4273904,
+          "sha256": "f03c14e5bf1a0cbc2436acf13f42b6d865d3e183e3558c84e0486f89c59e32d5",
+          "data_hash": "3c268873f2008048"
         },
         {
           "path": "registries/prospero/CRD42026130.parquet",
-          "records": 3721,
-          "bytes": 4147678,
-          "sha256": "d977d6dcf8470c118f901188859732a844aa217db2e1ab2c5e42198bef4c41bc",
-          "data_hash": "f9be9a6da7c94b5b"
+          "records": 3724,
+          "bytes": 4150103,
+          "sha256": "78ae9577c4c3fabf1f15c85817211c0a76aa7a5229a17c4ebf8fd90487475441",
+          "data_hash": "6bdae610c75fa2dd"
         },
         {
           "path": "registries/prospero/CRD42026131.parquet",
@@ -39317,10 +39317,10 @@
         },
         {
           "path": "registries/prospero/CRD42026133.parquet",
-          "records": 3736,
-          "bytes": 4296812,
-          "sha256": "64d311a97fc3f5848af9258d06d2968a87d46a50bc10bc2cb170c21beec6ceba",
-          "data_hash": "0803c99d0b1ae40e"
+          "records": 3739,
+          "bytes": 4299790,
+          "sha256": "7ed02ae95c8cbf323df29d7dc55d4e38395e8a18dd149a64acc320ac46bd50b4",
+          "data_hash": "9923e8f654a05750"
         },
         {
           "path": "registries/prospero/CRD42026134.parquet",
@@ -39331,199 +39331,206 @@
         },
         {
           "path": "registries/prospero/CRD42026135.parquet",
-          "records": 3796,
-          "bytes": 4394696,
-          "sha256": "2cf73ec4109e95ef3fdbddeaeeb627e9af75e043bb31a727f85167e9eeaa7966",
-          "data_hash": "55ba32157116322c"
+          "records": 3797,
+          "bytes": 4395178,
+          "sha256": "1ddd1b8306a5dd5fd1cd2fa910e5047732c60097cf377aca5df633eb6b468ac9",
+          "data_hash": "35368023147f35a7"
         },
         {
           "path": "registries/prospero/CRD42026136.parquet",
-          "records": 3963,
-          "bytes": 4647881,
-          "sha256": "0bad0c6f684bb5c9b4d739852600310134f9cf12fd5843663e1ca624c5826ed7",
-          "data_hash": "089db48091cdcaf0"
+          "records": 3967,
+          "bytes": 4652612,
+          "sha256": "e9659d0df1f2ae023bf29c3f6b55b308f0835c10b6e216309cbfea142a85b23e",
+          "data_hash": "e2b3374b5e0b6c73"
         },
         {
           "path": "registries/prospero/CRD42026137.parquet",
-          "records": 3805,
-          "bytes": 4526556,
-          "sha256": "2097975c93d4087b0a2ffe2e8463467b52ec6668f82741d8bdeda396bf85c323",
-          "data_hash": "f89eed4544346f7b"
+          "records": 3810,
+          "bytes": 4533950,
+          "sha256": "0b98810e03706b6c2a03c60f80ecc7efbc6ee0d1ab946720793df4c3e0d92eb6",
+          "data_hash": "fd43f00653af594a"
         },
         {
           "path": "registries/prospero/CRD42026138.parquet",
-          "records": 4137,
-          "bytes": 5038067,
-          "sha256": "326e873867e6d8a80fef1f1ddfec2d27c2150c8f32231f0d69b43dfb04623cd2",
-          "data_hash": "b88653ac2e00bbb1"
+          "records": 4139,
+          "bytes": 5040624,
+          "sha256": "ddd22ac850eedc7107ceb0811659d4bdd6c19184a8f594eb45b52b17248866eb",
+          "data_hash": "c0f9bcb786a5df4e"
         },
         {
           "path": "registries/prospero/CRD42026139.parquet",
-          "records": 4156,
-          "bytes": 5176826,
-          "sha256": "b0e6ced2a610b19998f83dd225823813774b17700385c40346363a37ecb89bc5",
-          "data_hash": "ffd0c0bbca1ec4db"
+          "records": 4159,
+          "bytes": 5180384,
+          "sha256": "97b4ed4a91ac4e30c3ec5ab446a12184b14a1acaf3faf390b18adb22235d8e7c",
+          "data_hash": "cac51e7fc260e0ba"
         },
         {
           "path": "registries/prospero/CRD42026140.parquet",
-          "records": 3680,
-          "bytes": 4805323,
-          "sha256": "26c94bc9dc454ccae8316fcf430f55036095128a40a7c4e650f4681c4bcdcdc3",
-          "data_hash": "63027139e71c8b93"
+          "records": 3685,
+          "bytes": 4810303,
+          "sha256": "699275d6671c6a4603a4dad9f1755b28cfbd1a7c5af2db0e535f2a766fb9c222",
+          "data_hash": "83b112c76bf7270f"
         },
         {
           "path": "registries/prospero/CRD42026141.parquet",
-          "records": 4209,
-          "bytes": 5406967,
-          "sha256": "405b1ca184ee0580ab5b34e948ee9cff0534f4ba68c3adb12ae9edfed1e12278",
-          "data_hash": "8bd03cec6f4c25cd"
+          "records": 4212,
+          "bytes": 5409473,
+          "sha256": "75ab343c85319241a90c34d99f0cfb0f9e488710a875824ae2ec366836ab37cd",
+          "data_hash": "a781293cbba58971"
         },
         {
           "path": "registries/prospero/CRD42026142.parquet",
-          "records": 4322,
-          "bytes": 5664593,
-          "sha256": "c2f46c3a34e51b135c03a43f3c49b33ce361c8c7417e111544303d4352471543",
-          "data_hash": "cadc6944dc4a80c8"
+          "records": 4327,
+          "bytes": 5670113,
+          "sha256": "fbf3b2accbdb9707a5af514e7aca854224db52efd94c6e85f6a7b0835a41c3ed",
+          "data_hash": "d63c565c2e42bf7e"
         },
         {
           "path": "registries/prospero/CRD42026143.parquet",
-          "records": 4302,
-          "bytes": 5534315,
-          "sha256": "aef2f0791d62a5560f93b801615e4139fe75c38e1a4d8131e4ef67627d20be5d",
-          "data_hash": "06821665bf1891ca"
+          "records": 4308,
+          "bytes": 5541299,
+          "sha256": "1f653a935ecdebc7427086936e3f158e7696125584ab943d447d73e9c358d3a2",
+          "data_hash": "b9461d28a09f77a3"
         },
         {
           "path": "registries/prospero/CRD42026144.parquet",
-          "records": 4208,
-          "bytes": 5604118,
-          "sha256": "c0c800a68518dc8fe24cfeafc1834a3fb835ff9a35e2c655a553b7f1d18fa9fd",
-          "data_hash": "597a6ce810cf0b4d"
+          "records": 4211,
+          "bytes": 5609728,
+          "sha256": "b2b1160ae84da25d4b5478963234448ed277cabb77c4d00e7f4f9055ffd12400",
+          "data_hash": "9ac43bd684bdbce9"
         },
         {
           "path": "registries/prospero/CRD42026145.parquet",
-          "records": 4386,
-          "bytes": 5863570,
-          "sha256": "0258fb78107864e877c8b92620a5d45a770262ea1055821102edcaa71aad15b5",
-          "data_hash": "1f1132f7aa62a098"
+          "records": 4393,
+          "bytes": 5871930,
+          "sha256": "d67aa432939ee779a9baa8ff2e2701c5bed7524a7dccb7148998d5e7f6bdfc14",
+          "data_hash": "5b215f3bc3befbdc"
         },
         {
           "path": "registries/prospero/CRD42026146.parquet",
-          "records": 4539,
-          "bytes": 6269742,
-          "sha256": "89bfde2c2c1d437534ff469bbffce3e09a897252647842d876419d4c78548053",
-          "data_hash": "a02cdc2e61671267"
+          "records": 4546,
+          "bytes": 6279970,
+          "sha256": "98de0f6b22aada16ded8817987af7ab4704e206b713ed90c7b1aae98a6ebfa20",
+          "data_hash": "d535cf4be39fbbfe"
         },
         {
           "path": "registries/prospero/CRD42026147.parquet",
-          "records": 4421,
-          "bytes": 6265049,
-          "sha256": "392b7e59e6ac0fa8ad00bbc52f71812151b1b8f4dbedcaf4008e6b99e6f59adf",
-          "data_hash": "a42ddbc93b7c5e88"
+          "records": 4431,
+          "bytes": 6280753,
+          "sha256": "64678fb16ad7d9854d604be12bc7390d4aea25dc7cb18cae53f8302e0141c126",
+          "data_hash": "31cee330e289dbfb"
         },
         {
           "path": "registries/prospero/CRD42026148.parquet",
-          "records": 4427,
-          "bytes": 6248773,
-          "sha256": "2d81c1806bd50a3b1b99a232827ab9caaa8e94050fd4d4028a28d0da5fde9053",
-          "data_hash": "384c4484413e205c"
+          "records": 4438,
+          "bytes": 6265021,
+          "sha256": "f833fcd4ad807571324a2b38582069cd344603e8414d7945c5f6d862fa6d14aa",
+          "data_hash": "a732efb63c131d2c"
         },
         {
           "path": "registries/prospero/CRD42026149.parquet",
-          "records": 4290,
-          "bytes": 6172710,
-          "sha256": "c5ebea738cee7eec87781aa42b4b69aa87aaeea1da3d26d32d40519e049c3211",
-          "data_hash": "e1a913ef7d8ed5c5"
+          "records": 4299,
+          "bytes": 6185018,
+          "sha256": "ac5656c787f4fb191425c0bc0aabc544266152419b4dfda4fdd0cbeded3eca2a",
+          "data_hash": "1f057541a43f3d23"
         },
         {
           "path": "registries/prospero/CRD42026150.parquet",
-          "records": 4269,
-          "bytes": 6037214,
-          "sha256": "1157a6e8c4c3e228ea4c1128af920b0c14b507f435cae3cd87f280307bf0ee1a",
-          "data_hash": "52fe81b8507dabfb"
+          "records": 4276,
+          "bytes": 6047724,
+          "sha256": "ed4b1bc4058f2424aa24df814689670d74e02f711e6d0bd6bd2a36a1444ce5c9",
+          "data_hash": "43ffc892065081eb"
         },
         {
           "path": "registries/prospero/CRD42026151.parquet",
-          "records": 4346,
-          "bytes": 6302327,
-          "sha256": "fb29e655fa50ed0015467c091970f71ecded9d2f26b96eaec93d3e93a7128427",
-          "data_hash": "de7622e3de3cc7e8"
+          "records": 4368,
+          "bytes": 6330707,
+          "sha256": "c6ee32a0b5d96cf16527e04fc70ff532f69b243367754898da540870bfd34f52",
+          "data_hash": "898ba37997ec02d7"
         },
         {
           "path": "registries/prospero/CRD42026152.parquet",
-          "records": 2715,
-          "bytes": 4217706,
-          "sha256": "f80bb778ff6edb0ce23008156aaf0b6fe5b81d226f6145702cb4031f26686989",
-          "data_hash": "3542d43cf35fd270"
+          "records": 2727,
+          "bytes": 4236146,
+          "sha256": "0907a1be24cfa9bf13da686cffd229af4000d54070d2953e5088fa14717c7de7",
+          "data_hash": "b71f0fae2498710e"
         },
         {
           "path": "registries/prospero/CRD42026153.parquet",
-          "records": 4014,
-          "bytes": 5993671,
-          "sha256": "b5563936a1dbb909b81dbb57440130fc54fbcf154a548ded9b1ae0ce5e08f001",
-          "data_hash": "863c77ae4b341d7e"
+          "records": 4033,
+          "bytes": 6025171,
+          "sha256": "5577afcb2656e484b6c8f04ec1212ae7da8278738d002cbb5b736c976df7c800",
+          "data_hash": "7f5edb2bb111e8f4"
         },
         {
           "path": "registries/prospero/CRD42026154.parquet",
-          "records": 3923,
-          "bytes": 6025974,
-          "sha256": "109cf2e3079287ef71b213dc5520da52f0b52fe74b392ae22dd156f611ec43b6",
-          "data_hash": "b6422126497a350a"
+          "records": 3947,
+          "bytes": 6064749,
+          "sha256": "7f15a05be0af31a9371e711cee5ce1c3f16b548a966e03b141f61116d047e18c",
+          "data_hash": "39e992b1cff93252"
         },
         {
           "path": "registries/prospero/CRD42026155.parquet",
-          "records": 3939,
-          "bytes": 5989129,
-          "sha256": "ebf9d8f782ef292d8cceb18bc83dc408dbdfee535982ce009c6ca00ece2f863f",
-          "data_hash": "06a04087ea2ac42b"
+          "records": 3968,
+          "bytes": 6040795,
+          "sha256": "c901dc7aa7e6e8364f62d211dc6cb4a8a4f4ce907f26e6583edc3f06db0bf911",
+          "data_hash": "3bf537629ec5e613"
         },
         {
           "path": "registries/prospero/CRD42026156.parquet",
-          "records": 4105,
-          "bytes": 6293826,
-          "sha256": "679dabecc91e5c9d38d9af0c7c820bdbe18db74755153339d8cefeab10ddff95",
-          "data_hash": "d18684e64b773396"
+          "records": 4148,
+          "bytes": 6381640,
+          "sha256": "451881e70fe7e6a025df0f2e643000bc1119e619161d86326f623d98f68c78b1",
+          "data_hash": "7276a5a1e9054eaf"
         },
         {
           "path": "registries/prospero/CRD42026157.parquet",
-          "records": 4018,
-          "bytes": 6151624,
-          "sha256": "15d408354ba0a31944176607503e9c0c9577678254f8e513b501c909c71348c8",
-          "data_hash": "8f1191de204808e5"
+          "records": 4066,
+          "bytes": 6213723,
+          "sha256": "6ae4a06183f4bb72297ed325ff063eb2a1ce1b881bcd9236ad9c451f765e144c",
+          "data_hash": "be0a95088de372c9"
         },
         {
           "path": "registries/prospero/CRD42026158.parquet",
-          "records": 3928,
-          "bytes": 6095369,
-          "sha256": "97f976bd1d1d722390ce0d044fc937499ec696f5940732a9e8473118445df8b3",
-          "data_hash": "e767160d59dee33d"
+          "records": 4012,
+          "bytes": 6217437,
+          "sha256": "d102fd57f6660edf917a74915c22faec546c64ba8b74f4f4d4d99b5c9b15f4cc",
+          "data_hash": "ef17958e8e711e22"
         },
         {
           "path": "registries/prospero/CRD42026159.parquet",
-          "records": 750,
-          "bytes": 1271489,
-          "sha256": "55cbf8df98c5e0566f21649f0e2fd0103862ace09e175c25835eb982f941d83b",
-          "data_hash": "626df1f2bcc73447"
+          "records": 785,
+          "bytes": 1336994,
+          "sha256": "f1716937235ecd2477de28ea3daf7b000f917539e12297589d67738c4e20d363",
+          "data_hash": "568087d128d5040a"
         },
         {
           "path": "registries/prospero/CRD42026160.parquet",
-          "records": 2852,
-          "bytes": 4369486,
-          "sha256": "a03da7c9a0879961971067b51387264700f1e798d3ecb46c65b14476a24b3a84",
-          "data_hash": "3fafc7d140b4535a"
+          "records": 3003,
+          "bytes": 4599089,
+          "sha256": "a26e4ef2366c33273e2d27eab3df9e9f5cff184d2f3878db0b159aa7b1a54849",
+          "data_hash": "ef02be61fadf8e51"
         },
         {
           "path": "registries/prospero/CRD42026161.parquet",
-          "records": 1947,
-          "bytes": 3069880,
-          "sha256": "9ca21318bc8f652e0632620f524d28cb654e6a63e663ce54b3e91a2e98db2f87",
-          "data_hash": "899207284e04fef8"
+          "records": 2205,
+          "bytes": 3500772,
+          "sha256": "d627d08bf91ca9ddfafb971a465273b1391dc59bd2270f32d8e0c9ad9a83efef",
+          "data_hash": "da16589d2935ab1d"
         },
         {
           "path": "registries/prospero/CRD42026162.parquet",
-          "records": 452,
-          "bytes": 792002,
-          "sha256": "2fd90ac328d1db55072fe891d8bb5c27dbf79e37771552b8ed40681e90a750bf",
-          "data_hash": "6398507fdab88ddc"
+          "records": 1238,
+          "bytes": 2002095,
+          "sha256": "0a37fd72f618a8ce127bf18a9858d2d657a26c8510c2a3a2321a9be9e34d1db1",
+          "data_hash": "6fc821a619b8517f"
+        },
+        {
+          "path": "registries/prospero/CRD42026163.parquet",
+          "records": 1043,
+          "bytes": 1720423,
+          "sha256": "900784d276d2b610b52fc9a053781003b5640621ea6cc234e774da4fbbef270d",
+          "data_hash": "bec50dc062097e3e"
         }
       ]
     },
