@@ -1,8 +1,8 @@
 {
   "topic": "registries",
   "layout_version": 1,
-  "generated": "2026-12-20T09:57:28Z",
-  "lookup": "A record of registry R with number N (in the form of metacheck's registration_ids()) is in registries/R/<the first prefix_length characters of N, with characters other than letters, digits and '-' as '_'>.parquet, in the row whose id is N. A number N of registry K given as another registry's secondary id is in registries/crosswalk/K.parquet (key = N).",
+  "generated": "2026-12-21T06:01:48Z",
+  "lookup": "A record of registry R with number N (in the form of metacheck's registration_ids()) is in registries/R/<the first prefix_length characters of N, with characters other than letters, digits and '-' as '_'>.parquet, in the row whose id is N. A number N of registry K given as another registry's secondary id is in registries/crosswalk/K.parquet (key = N). A registry whose entry has `changes` (such as ctgov) is updated between full downloads by adding files: look N up first in the file of changes$index (registries/R/changes/index.parquet, columns id and path); when N is there, its current record is in the file at path.",
   "common_columns": ["id", "registry", "source", "url", "title", "date_registered", "date_start", "registered_prospectively", "days_registered_after_start", "sample_size", "sample_size_text", "primary_outcomes", "secondary_outcomes", "conditions", "interventions", "study_type", "status", "sponsor", "countries", "secondary_ids", "date_last_update", "snapshot_date"],
   "registries": {
     "anzctr": {
@@ -16,7 +16,7 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 28989,
       "prefix_length": 10,
       "files": [
@@ -170,9 +170,9 @@
         {
           "path": "registries/anzctr/ACTRN12626.parquet",
           "records": 1460,
-          "bytes": 2255501,
-          "sha256": "5aff47a23da5817bb78084db5b478f7a57b752f9904a5abe1436910eded18918",
-          "data_hash": "071eba3a58287c50"
+          "bytes": 2234663,
+          "sha256": "60d25892c705bd11f374559be5a77b2f68c65088fe00b0eb8dbd78d3ebd30924",
+          "data_hash": "6b86cb539f889c83"
         }
       ]
     },
@@ -187,7 +187,7 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 132525,
       "prefix_length": 10,
       "files": [
@@ -1713,9 +1713,9 @@
         {
           "path": "registries/chictr/ChiCTR2400.parquet",
           "records": 13949,
-          "bytes": 6363095,
-          "sha256": "f2402d97706916b717f43414dc672ce074bc274fc76b3812a0897603db736a6f",
-          "data_hash": "f27e89bcec3d72bf"
+          "bytes": 6363106,
+          "sha256": "fcb522c99cd6d4b1cd09bcd24256d043ab910bc928db28556c53e9a3b2947ef5",
+          "data_hash": "6c0bfcb79e864572"
         },
         {
           "path": "registries/chictr/ChiCTR2500.parquet",
@@ -1727,9 +1727,9 @@
         {
           "path": "registries/chictr/ChiCTR2600.parquet",
           "records": 22616,
-          "bytes": 12389572,
-          "sha256": "d8a3083a070f65707db7dccf6910da3a5b70d8701355f72584526ec4e4bdfc62",
-          "data_hash": "e9837a078eddca76"
+          "bytes": 12230612,
+          "sha256": "6c49efa721803abf5628524b335d432421af6008b8eb5d3ee32a0338e1e047bf",
+          "data_hash": "f9be8790d094ef79"
         }
       ]
     },
@@ -1744,7 +1744,7 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 12381,
       "prefix_length": 7,
       "files": [
@@ -1835,16 +1835,16 @@
         {
           "path": "registries/cris/KCT0012.parquet",
           "records": 979,
-          "bytes": 863489,
-          "sha256": "3d83fa7dc21cbf921a97f57406b6471e9c38dbf9b7fa1519214028e0a08a290c",
-          "data_hash": "2308feb275986746"
+          "bytes": 841717,
+          "sha256": "29d39b73c6f011d1f1ad8e462213fb08d3f085b58e4d304144d24644ffc17c8e",
+          "data_hash": "81ab4c32e0bb0dc8"
         },
         {
           "path": "registries/cris/KCT0013.parquet",
           "records": 121,
           "bytes": 165216,
-          "sha256": "40d76877cf3a46e8edd3489032a888fc3e6715a75bb3ea702502a979ecc5512d",
-          "data_hash": "2e8bfd3c9a44e878"
+          "sha256": "2a05a9d3680fff7c5c8ed0edd30e5c2d160596bac3fd02d6776fc6a2fc3db085",
+          "data_hash": "0334ef830a79be0a"
         }
       ]
     },
@@ -7483,7 +7483,7 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 121006,
       "prefix_length": 12,
       "files": [
@@ -8526,9 +8526,9 @@
         {
           "path": "registries/ctri/CTRI_2023_03.parquet",
           "records": 1064,
-          "bytes": 544404,
-          "sha256": "8815066543822d49055f00f829206256e21f7b8834ddfb37df519d594f76b348",
-          "data_hash": "ecda184c90279eb7"
+          "bytes": 544406,
+          "sha256": "78214490a883c021f44c4d11901a4d3362de14ea708162eebad1de2cde761fa1",
+          "data_hash": "e777f1b0a0407f1c"
         },
         {
           "path": "registries/ctri/CTRI_2023_04.parquet",
@@ -8820,30 +8820,30 @@
         {
           "path": "registries/ctri/CTRI_2026_09.parquet",
           "records": 1924,
-          "bytes": 992968,
-          "sha256": "fbcd6c80d0d75f1bebf468647658a8ee6661ce283eba67976b288fcbcd095e09",
-          "data_hash": "d06d689001be13ed"
+          "bytes": 986986,
+          "sha256": "e9ae522c45c6c5f7fc4fe4249dadec7311bced4c90954674f94eb831cac77d72",
+          "data_hash": "3691cd1eb7c8e5fe"
         },
         {
           "path": "registries/ctri/CTRI_2026_10.parquet",
           "records": 1715,
-          "bytes": 1038323,
-          "sha256": "f553475d4973e2db3f2a4bf3d47cf5d08dd8a90035195d57e5b875b468ec6c46",
-          "data_hash": "20e959a003081359"
+          "bytes": 874994,
+          "sha256": "4270194f950d0c5893aa71ba42e00ab56755aa7bd7ee323b4d2cdd7b2d3e9788",
+          "data_hash": "22de32bc35b42c69"
         },
         {
           "path": "registries/ctri/CTRI_2026_11.parquet",
           "records": 1699,
           "bytes": 1050588,
-          "sha256": "41b58850443cc2c6e186e9a950e7b722bb70641cb16c84c6c8a1ca74125074d8",
-          "data_hash": "21f8dbd87df570bb"
+          "sha256": "8479d446052bb8e299986a7d665e09f7d7b7d69aca79c151d69e67715ad4d8b1",
+          "data_hash": "5a7fc95471d8e322"
         },
         {
           "path": "registries/ctri/CTRI_2026_12.parquet",
           "records": 345,
           "bytes": 265797,
-          "sha256": "a606a959d96ba1489763e1db585e29ef808a0bbd0dcf59b7fe2bc848cb8dbd03",
-          "data_hash": "ab55d7bdebe298d8"
+          "sha256": "92d77421d7e70ac9829179470705b871c9885cb1afd25dd770dbda0c79a7cb8c",
+          "data_hash": "3afadc67d1c1287d"
         }
       ]
     },
@@ -10569,7 +10569,7 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 10911,
       "prefix_length": 13,
       "files": [
@@ -10674,16 +10674,16 @@
         {
           "path": "registries/itmctr/ITMCTR2026002.parquet",
           "records": 1000,
-          "bytes": 732816,
-          "sha256": "a9916d76f0c95c06f0718dce515ea6cd33d2b6d3187b38adf02d7be9a623d54a",
-          "data_hash": "2c2e166d0147a6f9"
+          "bytes": 712638,
+          "sha256": "be0f679fa082e4e9fce4c52a139e53a2fb7f59ff4ace01d22c313159eab4dac8",
+          "data_hash": "3666f08ad14b5483"
         },
         {
           "path": "registries/itmctr/ITMCTR2026003.parquet",
           "records": 110,
           "bytes": 135149,
-          "sha256": "b3eecf3b322593600929663ebdc72319729b64601d5e47651442f9086b31d942",
-          "data_hash": "1be2b14aab10ed1f"
+          "sha256": "6eda6b8596e13ebdac37b0b77a5b755af9745840cbee60789719b5bb7785b219",
+          "data_hash": "4aa09e5ab9ebd20d"
         },
         {
           "path": "registries/itmctr/ITMCTR2100004.parquet",
@@ -10726,7 +10726,7 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 14696,
       "prefix_length": 7,
       "files": [
@@ -10740,51 +10740,51 @@
         {
           "path": "registries/jrct/jRCT101.parquet",
           "records": 162,
-          "bytes": 107201,
-          "sha256": "3baa92f77b733cd67aa5a258059376d61208f1f3bddfc72fe218f3c11935b109",
-          "data_hash": "c5d872a51ff95f45"
+          "bytes": 106981,
+          "sha256": "da94ad25910798508f12ccc61d461fcbc7a216158af3b9008b3448b4085d7455",
+          "data_hash": "4c945a1bd632974e"
         },
         {
           "path": "registries/jrct/jRCT102.parquet",
           "records": 148,
-          "bytes": 119037,
-          "sha256": "ce5d37868258dba0500d715e67d9e0645719d76f8f27ce3926fb1231492a1c01",
-          "data_hash": "60db3a3969cd79cf"
+          "bytes": 118396,
+          "sha256": "1bf1178796b4f9c51608f069d2616ae7caa913ee5f2861a52f468bc6447908df",
+          "data_hash": "c52045e334e39b69"
         },
         {
           "path": "registries/jrct/jRCT103.parquet",
           "records": 1435,
-          "bytes": 783656,
-          "sha256": "aeeef165f8557bf2c6ac368d0b4cf5f01157332dbe955761a26f9b94437cf105",
-          "data_hash": "114659db9a8dd026"
+          "bytes": 780945,
+          "sha256": "75d774335da3d7b1997bbbfe6bdb0332484a59db12a131d22d0480b882a0ddfc",
+          "data_hash": "a89df69fbb3e3bb4"
         },
         {
           "path": "registries/jrct/jRCT104.parquet",
           "records": 458,
-          "bytes": 276390,
-          "sha256": "87c27cb8bccfc5922dbb5c84345c25ba481c787753d580bf06c9b4ed9990e8cb",
-          "data_hash": "eb6f89d56a07ab2c"
+          "bytes": 275970,
+          "sha256": "adc872ad91f0525ffeab158c412fb08d129da370ba394414b9c56c5e9cb4e0e8",
+          "data_hash": "ace95d9f6af7ac66"
         },
         {
           "path": "registries/jrct/jRCT105.parquet",
           "records": 500,
-          "bytes": 277759,
-          "sha256": "16042332b66224eb083d947d67108f1c1ad895139fc50840d02a29165611d033",
-          "data_hash": "d2557e9cacb2d6ee"
+          "bytes": 277149,
+          "sha256": "464a5bc728cd328f5c84475a4f3d445c8b601afada37674b5c756b599f82e738",
+          "data_hash": "fb632a72de3f5fae"
         },
         {
           "path": "registries/jrct/jRCT106.parquet",
           "records": 218,
-          "bytes": 159658,
-          "sha256": "51535d7efa3302a015798f92d22a3a670feadc0b6e1c01e5946ec71bdf280a55",
-          "data_hash": "6c826f2544defad2"
+          "bytes": 159459,
+          "sha256": "b721d659bb9136d8d109b903df46701d1162ec0b7bc9ff324586069a157e45f5",
+          "data_hash": "3e9ba43eba69ff79"
         },
         {
           "path": "registries/jrct/jRCT107.parquet",
           "records": 161,
-          "bytes": 127596,
-          "sha256": "4d541426dcedbd39089aa5e7c1e24473b6be9f63460cf991ea38012907b954be",
-          "data_hash": "8a5107fc9e50bded"
+          "bytes": 127587,
+          "sha256": "0f1fd043d2404cd8a6b44d7a8c6c09b5df0dbf50f0c639022501bf99708d62f4",
+          "data_hash": "a1b0af112c4cb47e"
         },
         {
           "path": "registries/jrct/jRCT108.parquet",
@@ -10810,51 +10810,51 @@
         {
           "path": "registries/jrct/jRCT201.parquet",
           "records": 143,
-          "bytes": 173014,
-          "sha256": "82c287c897658f4fd786322f133636434eba5e0b6f6c0760620e9606ce902a3d",
-          "data_hash": "5ca8335231e83c61"
+          "bytes": 173170,
+          "sha256": "77431eed5eaa420d9c69a6adb29705358e1bd6963f556abaa913823933b79ce8",
+          "data_hash": "3cb5cfd4e337a3db"
         },
         {
           "path": "registries/jrct/jRCT202.parquet",
           "records": 89,
-          "bytes": 146178,
-          "sha256": "45cdf4bd19bfbdf8e36727e996310e6362b401239955382fd54f90f96acbe9a1",
-          "data_hash": "e8451e5bb2d015d9"
+          "bytes": 145913,
+          "sha256": "677e4b2324f214c9d40277486dbc1155abeac24c6b35a4833d0fb3c4df377d02",
+          "data_hash": "2ab7b7e3dd1d0470"
         },
         {
           "path": "registries/jrct/jRCT203.parquet",
           "records": 1412,
-          "bytes": 1158989,
-          "sha256": "1c68045f419a3702be46e9582d36fe1f2f1a7be0c32d3f67c02ec0a7dd2ba825",
-          "data_hash": "c56c630a323a4cf8"
+          "bytes": 1154871,
+          "sha256": "cd4cde730bb1ae7c6d61711a513651ad5c25b57f191df541326e19a76fe2466c",
+          "data_hash": "60e7a3f914f72661"
         },
         {
           "path": "registries/jrct/jRCT204.parquet",
           "records": 166,
-          "bytes": 219800,
-          "sha256": "fc11642f380f2ccfc134e4478db9fa50b756b1c02a2bcf8a3a9c62233266cc16",
-          "data_hash": "17f4dcc0543ed2e2"
+          "bytes": 219434,
+          "sha256": "e26446b5c771242a5c1135425e93f56308884c009112aad2a460ed220fa058b9",
+          "data_hash": "415f5339c01d6ce6"
         },
         {
           "path": "registries/jrct/jRCT205.parquet",
           "records": 382,
-          "bytes": 402591,
-          "sha256": "4a15a8e770124dfef22f222ff752a2dcc4f79181fc05d7a28b2a1b1440a7536c",
-          "data_hash": "7b7b9e82c17d800c"
+          "bytes": 401405,
+          "sha256": "017b38ff923e3e841f326ec008a31f46a134fb0fe02b7ed2d28d31f710bf4434",
+          "data_hash": "6d130e4cfe5cc126"
         },
         {
           "path": "registries/jrct/jRCT206.parquet",
           "records": 134,
-          "bytes": 208203,
-          "sha256": "dccee83bba3c03fab32b49da9f285124dc36ca7abfb9b1eb14fdfeeb08d235db",
-          "data_hash": "d09180de685913a3"
+          "bytes": 208207,
+          "sha256": "f1c1a0be43b0f35db5db17b886b220032350c0a7ca94b45d4a946dd071790fbf",
+          "data_hash": "a0c294ce6edc4df9"
         },
         {
           "path": "registries/jrct/jRCT207.parquet",
           "records": 390,
-          "bytes": 320169,
-          "sha256": "e29846eb28a00788f0f04073910d7336d5715577d556fbefb6a9562784b0bf18",
-          "data_hash": "3956aa455ba87555"
+          "bytes": 319334,
+          "sha256": "1e17bfa6d1b47f708bd32d9a7616463ebaff5047cc0a2c96fcf6422a86ec07a4",
+          "data_hash": "8ab727da043382c8"
         },
         {
           "path": "registries/jrct/jRCT208.parquet",
@@ -10894,9 +10894,9 @@
         {
           "path": "registries/jrct/jRCTa05.parquet",
           "records": 9,
-          "bytes": 31544,
-          "sha256": "c574ae451e0c9de2d0d0b90a76c4285dab43f3a7f0352aa2013b26f5b5f6d7f9",
-          "data_hash": "05b9e00416baafc1"
+          "bytes": 31538,
+          "sha256": "cfe33a54f64d034419d160679b4d3c8d5b63d7a5cecc19366e28a4365b72c211",
+          "data_hash": "c22787e562d1fcd9"
         },
         {
           "path": "registries/jrct/jRCTa06.parquet",
@@ -10929,9 +10929,9 @@
         {
           "path": "registries/jrct/jRCTb03.parquet",
           "records": 48,
-          "bytes": 67452,
-          "sha256": "7d18c1ea240c8b38f4f7b27fc0366241c0434ee52f393e6b523c46456b11bfec",
-          "data_hash": "c2632eca638946d1"
+          "bytes": 66597,
+          "sha256": "32d1d1805cfa14a39c05974e5ec446fd6b755b1473a3e612aeea04e4ab0bfbc1",
+          "data_hash": "f1532831ce807432"
         },
         {
           "path": "registries/jrct/jRCTb04.parquet",
@@ -10971,9 +10971,9 @@
         {
           "path": "registries/jrct/jRCTc03.parquet",
           "records": 69,
-          "bytes": 54537,
-          "sha256": "69fe1def6867eb4c0be87e2b1382c28cb08831ca8bd8a3644829e356ee55a64c",
-          "data_hash": "97b7e7acbe8520e9"
+          "bytes": 54528,
+          "sha256": "3a486489c07ea3dceae8fadca2805b4a1847a2346a86c73a344fdfe7b61c139c",
+          "data_hash": "9c636670d95bd33a"
         },
         {
           "path": "registries/jrct/jRCTc04.parquet",
@@ -11006,51 +11006,51 @@
         {
           "path": "registries/jrct/jRCTs01.parquet",
           "records": 53,
-          "bytes": 78545,
-          "sha256": "20efec2f8ee4354ff293d05e3b75b65d8eecaddcbeb189a7e71c7eeedb347b12",
-          "data_hash": "8c62d5526af78af9"
+          "bytes": 77967,
+          "sha256": "8686b998cd5cb285d4b964dd2f3490ba996a093c062c3380947768d74133a93d",
+          "data_hash": "dc5108ec39eaaef2"
         },
         {
           "path": "registries/jrct/jRCTs02.parquet",
           "records": 135,
-          "bytes": 126450,
-          "sha256": "2414ecf8dd5c7114f0942b5bb98c84eea00f984b78f89aabcc13b65cd5003569",
-          "data_hash": "9316dbf093215f93"
+          "bytes": 126401,
+          "sha256": "a1f684f172d97c58429b6600321ab49d58dcfbf28d26368807d256b9f428d05a",
+          "data_hash": "b161180a4781796e"
         },
         {
           "path": "registries/jrct/jRCTs03.parquet",
           "records": 1365,
-          "bytes": 1003345,
-          "sha256": "9215b68b429a5011b2059490fdd46bf4b72d0a89133638c4b38381a6c6023125",
-          "data_hash": "4e1f0cfe6594a0f9"
+          "bytes": 1002154,
+          "sha256": "a7bd1b1cff9e8dea9272870c89fef1500471010396b7add2ee8345d7a9d068ad",
+          "data_hash": "2bfe9c0f7e447528"
         },
         {
           "path": "registries/jrct/jRCTs04.parquet",
           "records": 649,
-          "bytes": 461501,
-          "sha256": "f9f749075eefad53ec991c736680a9fea27d4a40aedda564047eecf52ab04c2f",
-          "data_hash": "bd3a3e47f24b608b"
+          "bytes": 461116,
+          "sha256": "959ec8d9b7604cc9f916089a3fb618e7cb4b3e49cf619185ad69e1325740e11a",
+          "data_hash": "b441b8118a75d733"
         },
         {
           "path": "registries/jrct/jRCTs05.parquet",
           "records": 611,
-          "bytes": 469027,
-          "sha256": "569b3d59b0b9fbdad5bb552038e010ce81e5d40fe8165f697339f9bb29bae53b",
-          "data_hash": "a0216c82cccdf206"
+          "bytes": 466827,
+          "sha256": "123c6780991bb36172455840e1cd67d36bf70998e9db7bd7819743f1449c1fe1",
+          "data_hash": "0ffc2ff711afc2d1"
         },
         {
           "path": "registries/jrct/jRCTs06.parquet",
           "records": 310,
-          "bytes": 247663,
-          "sha256": "0f26687d851be923223cb449867e97c30b9f12a620372622e618df9e788fd138",
-          "data_hash": "e8168abfb17d9498"
+          "bytes": 247074,
+          "sha256": "0b0cb706a2c62a4bd13582cd3553a43a085ee32bedb808ce4338d44cbcbde3a3",
+          "data_hash": "c4444328d1210ee1"
         },
         {
           "path": "registries/jrct/jRCTs07.parquet",
           "records": 281,
-          "bytes": 253703,
-          "sha256": "254d7edfb0729a448fc852d09fbf88ab42da9807725ef8b9e0a6cb388b6c3cf3",
-          "data_hash": "9e989a2692e43c3c"
+          "bytes": 253262,
+          "sha256": "16fd94b942178f3f08d3721ac2f5ed5b0473c2e0b44f95f0fd43bd797b89778d",
+          "data_hash": "05915c17e62b249b"
         }
       ]
     },
@@ -11089,7 +11089,7 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 31503,
       "prefix_length": 9,
       "files": [
@@ -11376,9 +11376,9 @@
         {
           "path": "registries/omon/NL-OMON61.parquet",
           "records": 450,
-          "bytes": 371921,
-          "sha256": "3e1e4ea8d48d5a36f2d661af0f0a85b8c6c0b16238bbadb0d15610cd1002a290",
-          "data_hash": "40bc719b28407009"
+          "bytes": 370954,
+          "sha256": "213b3914753b67880f6affe6969cd9b95b2349cab9a6e76f0f5a9a431eff257f",
+          "data_hash": "6c4d9676e094bcd0"
         }
       ]
     },
@@ -18571,7 +18571,7 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 7005,
       "prefix_length": 9,
       "files": [
@@ -18704,9 +18704,9 @@
         {
           "path": "registries/pactr/PACTR2026.parquet",
           "records": 1100,
-          "bytes": 653484,
-          "sha256": "9baf43e954e94adecd015a3240a27996b50f90517447ed7fbdbaab31e3f4d761",
-          "data_hash": "2ccec782d9182b69"
+          "bytes": 640642,
+          "sha256": "d014c6e4dfcf4d6f90d988ab849efe9838ccb77e6d1895e1d8b39d3d9c64212d",
+          "data_hash": "348a149b6f30ad92"
         }
       ]
     },
@@ -18721,72 +18721,72 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 9906,
       "prefix_length": 5,
       "files": [
         {
           "path": "registries/rebec/RBR-1.parquet",
           "records": 607,
-          "bytes": 630884,
-          "sha256": "578733b62965875c55265b6cfa546f4afd6b49935d31a91740755dfa40b203ae",
-          "data_hash": "813238569d9ab75d"
+          "bytes": 629438,
+          "sha256": "622cac09ae9de2e8fdeb6d26765e28b6a2e77f9fcbcb79859e5f8209c37f07df",
+          "data_hash": "1d1389e031681799"
         },
         {
           "path": "registries/rebec/RBR-2.parquet",
           "records": 1169,
-          "bytes": 1167170,
-          "sha256": "1c827cfe79b1981bdfcd7e43eff2052d3cc6a2c08682a333d267abe99f17c390",
-          "data_hash": "0b25c7d47a683d5f"
+          "bytes": 1165689,
+          "sha256": "620141449c16d868b1092fe2dea03b0a9716f3c1b4e2692a7d3972f4d8aef831",
+          "data_hash": "78c3ca8f262e4220"
         },
         {
           "path": "registries/rebec/RBR-3.parquet",
           "records": 1176,
-          "bytes": 1167400,
-          "sha256": "bb28cb9434d2bb844fedff293f79b15eaee58847fb882b092cd7ff4567366372",
-          "data_hash": "351fb969c3e37a59"
+          "bytes": 1166386,
+          "sha256": "b992a4deb94399be364cad26a228bf49d1666b22711e41f3973b4902a3a7b069",
+          "data_hash": "bcf929de55e9f5e8"
         },
         {
           "path": "registries/rebec/RBR-4.parquet",
           "records": 1207,
-          "bytes": 1191841,
-          "sha256": "20481f4578d0fb7078934d60d7d7619dfdaa365f20d106c805eecc52bee7195e",
-          "data_hash": "eeedb7ca12cfea97"
+          "bytes": 1190515,
+          "sha256": "e94ac3cf63df77b9c69900db634cea78238db0103638426c1ce4008716bb35e9",
+          "data_hash": "2b1656f1d07f970a"
         },
         {
           "path": "registries/rebec/RBR-5.parquet",
           "records": 1141,
-          "bytes": 1119754,
-          "sha256": "b2da3f8501bcb7b0b18040d5e4f0c8d1367e4b83cc7d52d59d59240261e6eae8",
-          "data_hash": "39093bd845037faa"
+          "bytes": 1117960,
+          "sha256": "2fbe63e170ee2b42398bff54fdfb829f9157bbcdaab9601aba662a0567c10dce",
+          "data_hash": "0d1902ca1867a8e0"
         },
         {
           "path": "registries/rebec/RBR-6.parquet",
           "records": 1149,
-          "bytes": 1126658,
-          "sha256": "6714c5f109bb29fa002c20fef99e6c7cd6b7b78898cfbd9ad54e600f91f9116a",
-          "data_hash": "4b2f62047a8b8bf4"
+          "bytes": 1121847,
+          "sha256": "dbf658638b42179eedf646a16b6f57855c30e5bf5a761a1519e9d5e422bc8b93",
+          "data_hash": "9b5e3ac099f42b55"
         },
         {
           "path": "registries/rebec/RBR-7.parquet",
           "records": 1172,
-          "bytes": 1148868,
-          "sha256": "674722f408b02c0d0bff708488c7b524deb725d0db927ef16574fb30b0047e6b",
-          "data_hash": "7d0afc47384aed83"
+          "bytes": 1148707,
+          "sha256": "a2fb3a03fa0080674697abbe3fea6b0a41b05a66b1d9a7a4f7017e308bc98e5c",
+          "data_hash": "e1830d8da4fd0362"
         },
         {
           "path": "registries/rebec/RBR-8.parquet",
           "records": 1126,
-          "bytes": 1125620,
-          "sha256": "7a5c1222ee6693e25c3d91c00914eefeda34d825003a3812f5a8573b977a4a95",
-          "data_hash": "a60b13e30f9d15a2"
+          "bytes": 1124356,
+          "sha256": "bf28a1d59866a215e03abdde3b9464da661e78409ba4488b9ca2a67f54adfb46",
+          "data_hash": "9c1f899314734361"
         },
         {
           "path": "registries/rebec/RBR-9.parquet",
           "records": 1159,
-          "bytes": 1153676,
-          "sha256": "b547f83e4c1a77ff9e8658ad3f60444c2659471ed1e7036151b6bf469627fcef",
-          "data_hash": "66df3e9faebd8136"
+          "bytes": 1153060,
+          "sha256": "4b076e6f4781ed0313e723554e069664c9ac416504b4c6dae35cc26d338871cf",
+          "data_hash": "95a3acbb867b35bd"
         }
       ]
     },
@@ -18801,16 +18801,16 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 1801,
       "prefix_length": 4,
       "files": [
         {
           "path": "registries/repec/PER-.parquet",
           "records": 1801,
-          "bytes": 2265176,
-          "sha256": "c5f1e7778af1a009ed974ce7b9f7b6bbb058179da7fe39b857df794f9924f615",
-          "data_hash": "f07bf7950d24fcc1"
+          "bytes": 2265184,
+          "sha256": "e3796e8f1a45f4b7e2e1b913f7d44ad3a33c39b03a053157c389a193058bafc5",
+          "data_hash": "6fdd789a59faf7ec"
         }
       ]
     },
@@ -18825,16 +18825,16 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 484,
       "prefix_length": 5,
       "files": [
         {
           "path": "registries/rpcec/RPCEC.parquet",
           "records": 484,
-          "bytes": 464771,
-          "sha256": "7793e80c7ffb5ed97f7d1534d849ce4ce12f4ba0962279057a367a814f0115e9",
-          "data_hash": "92c542ccf364fa11"
+          "bytes": 464031,
+          "sha256": "5829932a80bd3fb5cd718656ad308accec1aff029f433475198fbdb772bbd449",
+          "data_hash": "8f91b5e643b781f7"
         }
       ]
     },
@@ -18849,16 +18849,16 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 566,
       "prefix_length": 6,
       "files": [
         {
           "path": "registries/slctr/SLCTR_.parquet",
           "records": 566,
-          "bytes": 650052,
-          "sha256": "9287b85e3aad930bcbd7ea7769528d1e3b184c76b317cb6780859622aad14f99",
-          "data_hash": "59f2fcb2bce819b3"
+          "bytes": 649327,
+          "sha256": "4f9c93c98c1f62ceff943aa72d8ea8cd7e868f31ab301ed4c0295ea4d0a37311",
+          "data_hash": "6aaff96d83269739"
         }
       ]
     },
@@ -18873,7 +18873,7 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 14466,
       "prefix_length": 9,
       "files": [
@@ -19083,16 +19083,16 @@
         {
           "path": "registries/tctr/TCTR20260.parquet",
           "records": 1870,
-          "bytes": 1238708,
-          "sha256": "e8a165c88dafc4b47beb1ecb732f4a5feb928608da3dad47f6c1613a10fb2103",
-          "data_hash": "90842106ca40486b"
+          "bytes": 1237198,
+          "sha256": "83528eaf9efb049d23c465702ca737013179a22625f5615095c9a351a79382a9",
+          "data_hash": "83260e7b5ddb387e"
         },
         {
           "path": "registries/tctr/TCTR20261.parquet",
           "records": 517,
-          "bytes": 477934,
-          "sha256": "c4e8e0b191e35cef4f9f201a219fda35e1bc0ce5a4b0f12baf0efb1cab1fd4d4",
-          "data_hash": "73290c71b44f2f78"
+          "bytes": 452705,
+          "sha256": "4ba50adcc0449c5b2587ad8b9183e8cc456df0388fd9631c18aa426593bc4687",
+          "data_hash": "e3792572f7d49006"
         }
       ]
     },
@@ -19107,7 +19107,7 @@
           "terms": "WHO ICTRP terms: credit WHO ICTRP as the source, keep the data current, show the date the data were processed by WHO ICTRP, no marketing, promotional or commercial use; https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database"
         }
       ],
-      "snapshot_date": "2026-12-19",
+      "snapshot_date": "2026-12-21",
       "records": 62503,
       "prefix_length": 10,
       "files": [
@@ -19429,9 +19429,9 @@
         {
           "path": "registries/umin/UMIN000045.parquet",
           "records": 988,
-          "bytes": 444825,
-          "sha256": "1545f8511e47ab0e58b2a16793b9c51fd9129325f767cbc057a57f56171d5421",
-          "data_hash": "93c309d05657fe55"
+          "bytes": 444739,
+          "sha256": "f8135e19871205131b69f4f33b376fb6d86b67ddbeaa61eb1196b0d833527ab2",
+          "data_hash": "e7d4110c21121b0f"
         },
         {
           "path": "registries/umin/UMIN000046.parquet",
@@ -19478,16 +19478,16 @@
         {
           "path": "registries/umin/UMIN000052.parquet",
           "records": 985,
-          "bytes": 407480,
-          "sha256": "178760e35a491f4fe94dd3c4e59a3838d7dd63d0b9ff94e21224bda6716c02d8",
-          "data_hash": "ea38ca988dacc04e"
+          "bytes": 407470,
+          "sha256": "d1404192e7238612d083923126870cc4eb12e114c49dee360540807b9fcc4feb",
+          "data_hash": "66b270c31defdde4"
         },
         {
           "path": "registries/umin/UMIN000053.parquet",
           "records": 985,
-          "bytes": 445526,
-          "sha256": "0d43d8d3a4cd1dde878a129da75a7d55bc1ae90872f3e3783ccfd1019793377d",
-          "data_hash": "103566f3037409d3"
+          "bytes": 445475,
+          "sha256": "113d6c4c8742308dbad17279647213257187cc8fedce304a75b51607be2ad0ca",
+          "data_hash": "b279f35f84a4a129"
         },
         {
           "path": "registries/umin/UMIN000054.parquet",
@@ -19499,9 +19499,9 @@
         {
           "path": "registries/umin/UMIN000055.parquet",
           "records": 987,
-          "bytes": 378720,
-          "sha256": "f1e3a1e1cdea823f05cc3da545efb38eaee964dcf57e21265241168996b70cd0",
-          "data_hash": "8e8d3e31bd0a7bbf"
+          "bytes": 378756,
+          "sha256": "3544fa1ba06fc9ebf31d607c87f71c01c5c45aa36f02386a6c7887c92df21051",
+          "data_hash": "8319deb632df0418"
         },
         {
           "path": "registries/umin/UMIN000056.parquet",
@@ -19513,51 +19513,51 @@
         {
           "path": "registries/umin/UMIN000057.parquet",
           "records": 979,
-          "bytes": 442040,
-          "sha256": "2fd1496d7e4bf858c076c4f4dc6aa1aa903f81737ba9c8c4072e4b36e706460f",
-          "data_hash": "5e270d4242e2a1a6"
+          "bytes": 441984,
+          "sha256": "47192fec70c70738412010dc4ad12eb8d037329ddf360b2feb23cc8ce34f0f19",
+          "data_hash": "e53800281186713c"
         },
         {
           "path": "registries/umin/UMIN000058.parquet",
           "records": 976,
-          "bytes": 429058,
-          "sha256": "e106c8b1523c7afc3fd99b230ed86b90967c1d6fdf82ca4fafe9b21aad35f93c",
-          "data_hash": "dbb0f387cab95ee8"
+          "bytes": 428738,
+          "sha256": "01b6334f3c8f61c460f38e65fd2f2a0d3c5534506e38456454890f06e7e5127d",
+          "data_hash": "fcd8a2b5b07fac79"
         },
         {
           "path": "registries/umin/UMIN000059.parquet",
           "records": 967,
-          "bytes": 430091,
-          "sha256": "4075b4ed6a0ea96c7ce3d9c3861030a61ca54b952e01b8010befbfe1c9a4dc3d",
-          "data_hash": "a599785b187e3042"
+          "bytes": 429089,
+          "sha256": "8d8029f57a98a8e4f129486194e056486adb0bf4e9975c210bb36ef61717ee5b",
+          "data_hash": "e1629ba0d1c72259"
         },
         {
           "path": "registries/umin/UMIN000060.parquet",
           "records": 968,
-          "bytes": 391523,
-          "sha256": "067ec84fe43c0434d365ce1ba48cdf91c734f4152913c87876037512c8d7e2ac",
-          "data_hash": "89585b40410c0efb"
+          "bytes": 392328,
+          "sha256": "78e316961e8887c07806a6710b7868bed0ec41a0d01650a1b92e8f25ca7e08ce",
+          "data_hash": "d1b0c56b52e8e0bf"
         },
         {
           "path": "registries/umin/UMIN000061.parquet",
           "records": 973,
-          "bytes": 490167,
-          "sha256": "28953adbd4b15fcd742e4c9d65918b503ce15004cfe88d8cc5a39db0a1ccc21c",
-          "data_hash": "992effde15671b2a"
+          "bytes": 490198,
+          "sha256": "e2fee59c721733115284ec3c20c28f099d0c5457a8e826d9ddd52184682ebd00",
+          "data_hash": "03c2625016af8dd2"
         },
         {
           "path": "registries/umin/UMIN000062.parquet",
           "records": 946,
-          "bytes": 567241,
-          "sha256": "ee38612f76cc9f0bf0fa9226e2bb8f14bfb54f042b73d6cea2aacbaa73757504",
-          "data_hash": "fcdfba4a90520568"
+          "bytes": 565624,
+          "sha256": "2486b2ac97e28a62267a444b1474b7c9832ecee774afb4615e83e1ca648484d0",
+          "data_hash": "2f3b3829a2d6b9e0"
         },
         {
           "path": "registries/umin/UMIN000063.parquet",
           "records": 659,
-          "bytes": 431411,
-          "sha256": "a25d7b268798fabc8f19c28e6b5f93f8e6a9a91274ea755a892cf8015d92d595",
-          "data_hash": "7f21da0d4acef896"
+          "bytes": 407504,
+          "sha256": "5289ebf2ea6798bd7c8cc42d5043c5295cd500bea5f92951e7e2ac2dd2d4a66d",
+          "data_hash": "b0a65b8129e2c131"
         }
       ]
     }
@@ -19573,16 +19573,16 @@
     {
       "path": "registries/crosswalk/anzctr.parquet",
       "records": 114,
-      "bytes": 3384,
-      "sha256": "28304e4997826fb106a664b70482acaa5cb81bbf514bc871e2fedf5446b02723",
-      "data_hash": "ac26a30536282172"
+      "bytes": 3386,
+      "sha256": "f27a1992dd2e680b95e7ebe738778e54b27101204b242c01cbc504ffaa8dee95",
+      "data_hash": "6e2d00ff0e16bf39"
     },
     {
       "path": "registries/crosswalk/chictr.parquet",
       "records": 4260,
-      "bytes": 29704,
-      "sha256": "0a02991789eb950843fb2f010d288c493481d31634e8def4e29825300b2d2262",
-      "data_hash": "b26939f722fdb9b2"
+      "bytes": 29707,
+      "sha256": "31fc2dc28528aedc70622e8672184aa87d3529aad85b5ee9f2a2525918b8c828",
+      "data_hash": "60c6efdf5334e513"
     },
     {
       "path": "registries/crosswalk/cris.parquet",
@@ -19593,17 +19593,17 @@
     },
     {
       "path": "registries/crosswalk/ctgov.parquet",
-      "records": 4750,
-      "bytes": 50635,
-      "sha256": "9fa7ed29768256d005da74a4c45a8a7d00a4125f62ac4fdf1d2297705f882c04",
-      "data_hash": "f0fe84aa18dfbd24"
+      "records": 4760,
+      "bytes": 50729,
+      "sha256": "4c99c6038c9aa0dc22417c7ceff0f07a62fa2b9bd5f31513d7ee42596e666216",
+      "data_hash": "7aa0e5761c893c16"
     },
     {
       "path": "registries/crosswalk/ctis.parquet",
-      "records": 4636,
-      "bytes": 52850,
-      "sha256": "06b1e51de18a3a8e3d8e0bf161683e9a713291c7ad6c6c1dfe682ee30c17f014",
-      "data_hash": "0ab5b83ae9db126a"
+      "records": 4637,
+      "bytes": 52869,
+      "sha256": "85b58171963a3922504b7d489e35cd8717d1505bce7797a02505406c865d2136",
+      "data_hash": "a50c781c4fa1410d"
     },
     {
       "path": "registries/crosswalk/ctri.parquet",
@@ -19628,10 +19628,10 @@
     },
     {
       "path": "registries/crosswalk/euctr.parquet",
-      "records": 22524,
-      "bytes": 251689,
-      "sha256": "21a1794d090df76f6ea19b0ea5553c5f3ee94fd2cb3d4286399365c38cec28a0",
-      "data_hash": "dd6acde9010e5391"
+      "records": 22529,
+      "bytes": 251785,
+      "sha256": "a6da2a389e49fbb34dfe0dd413f12f254191fdca76e329f7a7971545c59ad26b",
+      "data_hash": "5093279080e0d61d"
     },
     {
       "path": "registries/crosswalk/eupas.parquet",
@@ -19657,9 +19657,9 @@
     {
       "path": "registries/crosswalk/isrctn.parquet",
       "records": 1404,
-      "bytes": 16988,
-      "sha256": "7214fcc2574e36a2b6be14809db51847554c3947b3984c38e71c9e830b867d81",
-      "data_hash": "0fec3d692b7724f8"
+      "bytes": 16985,
+      "sha256": "79d854b3df68ea18dae1bce86e7eab40712d4d619191132f7ffdd4e5dd86eabd",
+      "data_hash": "9db75868a6a9814f"
     },
     {
       "path": "registries/crosswalk/itmctr.parquet",
@@ -19671,37 +19671,37 @@
     {
       "path": "registries/crosswalk/japic.parquet",
       "records": 5207,
-      "bytes": 33826,
-      "sha256": "245a462dc8adb55f930bbe4cb3c31b7cc365db794ebae2110bdcf6332b13735a",
-      "data_hash": "286169bc738b43d2"
+      "bytes": 33940,
+      "sha256": "b62d3528196eb21a74b25fd3f92365088a76a2172715374588e5faffeb30775f",
+      "data_hash": "863bed0ad764bc1c"
     },
     {
       "path": "registries/crosswalk/jma.parquet",
       "records": 417,
-      "bytes": 4230,
-      "sha256": "b390c253505e69fb16e8e6d87f86ba4404002a31d55e8c45bdf4b92ce05f8c85",
-      "data_hash": "64ce8b4ada0ec763"
+      "bytes": 4229,
+      "sha256": "4f02025fd14cdaf87dd70f405929dbd92538f5fe58a5695ce1d0d404583ee14e",
+      "data_hash": "b730ca6fd8ea0a2b"
     },
     {
       "path": "registries/crosswalk/jrct.parquet",
       "records": 560,
-      "bytes": 6916,
-      "sha256": "662230375d4a12a0156045fc2c466a9a616893edddd97f9be83bdba962d4719d",
-      "data_hash": "e0e7cd9bfe2f0cd5"
+      "bytes": 6915,
+      "sha256": "01dd4979907eccdf0754f50d9ce45aa5f703e54cb0b44118c2628c0ef5d8ebe7",
+      "data_hash": "20f7122442ed78bc"
     },
     {
       "path": "registries/crosswalk/nl.parquet",
       "records": 30809,
-      "bytes": 257932,
-      "sha256": "52bea9f70e38e3cf8c40b6300b61c4fb3e2c9bc040883f6e13acda7d6fc5bc71",
-      "data_hash": "8d49d43ca376ac6d"
+      "bytes": 257930,
+      "sha256": "4b8ba87a3fa0f2dd3bc30715d5194c1ed14d0eac6bcb10c3ef4151552a3bc71a",
+      "data_hash": "95ba92622c163a6a"
     },
     {
       "path": "registries/crosswalk/ntr.parquet",
       "records": 6359,
-      "bytes": 48172,
-      "sha256": "749c440cf852b0e81a2dd52f74e2c6444a0cb3753a9974d2a121b9bd14b6a793",
-      "data_hash": "ad626773f9d28ca4"
+      "bytes": 48182,
+      "sha256": "50958eba55c1db4ede70ac02a900a8b7b5e60bf1f7c4fb2e2908987014d3e712",
+      "data_hash": "46b4bfa839ad1f60"
     },
     {
       "path": "registries/crosswalk/omon.parquet",
@@ -19761,17 +19761,17 @@
     },
     {
       "path": "registries/crosswalk/umin.parquet",
-      "records": 169,
-      "bytes": 3501,
-      "sha256": "bb7e02e6fe6e0f4143315c5de0cd637dfe9d03af607d5bc3d74ddf95c31e9d07",
-      "data_hash": "bdae4b3510b58bb5"
+      "records": 170,
+      "bytes": 3512,
+      "sha256": "0c474e628d30a0ab2df256a4dd40be1e2b5bba3e77eee666a1407eef36583df5",
+      "data_hash": "e0f6e3a9a34539ff"
     },
     {
       "path": "registries/crosswalk/utn.parquet",
-      "records": 4975,
-      "bytes": 53940,
-      "sha256": "dd264023a1822d03e7351d9bcf0965b907af2cfef0b5671bffcffe2ea5ce4079",
-      "data_hash": "15d772ba416ccc20"
+      "records": 4980,
+      "bytes": 53962,
+      "sha256": "c22ee769ba9f44398b2a96c1a61efbcf850215eb0563a8689fd56dc2ceec33b5",
+      "data_hash": "80f7bb8b8756501d"
     }
   ],
   "tables": {
