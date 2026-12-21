@@ -158,8 +158,10 @@ case "$SOURCE" in
     step "list of reviews" Rscript data-raw/prospero_snapshot.R list
     step "download of new reviews" Rscript data-raw/prospero_snapshot.R fetch
     # the build keeps its rows per folder of downloads (build_parts) and builds
-    # only the folders with new records, or all when the reading code changed
-    step "table" env METACHECK_BUILD_CORES=2 Rscript data-raw/prospero_snapshot.R build ;;
+    # only the folders with new records, or all when the reading code changed;
+    # prospero.parquet only: prospero.rds and prospero.tsv.gz need the memory of
+    # the whole table twice (8 GB) and nothing here reads them
+    step "table" env METACHECK_BUILD_CORES=2 PROSPERO_PARQUET_ONLY=1 Rscript data-raw/prospero_snapshot.R build ;;
   aspredicted)
     # built on another computer (see the top of this file)
     [ -f "$DATA/aspredicted/aspredicted.parquet" ] || finish FAILED "no table in $DATA/aspredicted"
