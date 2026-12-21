@@ -313,7 +313,7 @@ running again.
 | `snapshots-ictrp.timer` | Monday, 03:00 | `update.sh ictrp` | the 16 registries from the WHO ICTRP |
 | `snapshots-osf.timer` | Thursday, 03:00 | `update.sh osf` | OSF Registries |
 | `snapshots-ctgov.timer` | Saturday, 03:00 | `update.sh ctgov` | ClinicalTrials.gov |
-| `snapshots-prospero.timer` | the 15th of each month, 03:00 | `update.sh prospero` | PROSPERO; **not installed** on the EOSC computer, so it does not run |
+| `snapshots-prospero.timer` | every day, 19:00 | `update.sh prospero` | PROSPERO; **not installed** on the EOSC computer, so it does not run |
 | `snapshots-sitecode.timer` | every 2 hours, at :20 | `site_code.sh` (through `snapshots-sitecode.service`) | the Scienceverse Database website's code search and variables in the container (see below) |
 
 Only one update runs at a time. A second one waits for the lock, for at
