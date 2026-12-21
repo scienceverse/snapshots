@@ -151,9 +151,8 @@ case "$SOURCE" in
     # new reviews only: a review already stored is not fetched again for a new version
     step "list of reviews" Rscript data-raw/prospero_snapshot.R list
     step "download of new reviews" Rscript data-raw/prospero_snapshot.R fetch
-    # the build keeps parts of 5,000 records by their place in the file list;
-    # new records change those places, so the parts of the last build are made anew
-    rm -rf "$DATA/prospero/build_parts"
+    # the build keeps its rows per folder of downloads (build_parts) and builds
+    # only the folders with new records, or all when the reading code changed
     step "table" env METACHECK_BUILD_CORES=2 Rscript data-raw/prospero_snapshot.R build ;;
 esac
 fi
