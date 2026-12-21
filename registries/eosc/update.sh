@@ -2,7 +2,14 @@
 # Update of one source of the registry snapshots, run on the EOSC computer
 # eosc-small by systemd timers (see the .timer files next to this script):
 #
-#   update.sh ctgov | ictrp | osf | prospero | databases | aspredicted
+#   update.sh ctgov | ictrp | ictrp-check | osf | prospero | databases | aspredicted
+#
+# ictrp-check (every three months) is the ictrp update with one step before
+# it: every trial of the registries taken from ICTRP is exported again and
+# compared with the table (metacheck's ictrp_snapshot.R check), because a
+# trial that changes after its registration is not found by the weekly
+# update. That download takes many hours and runs before this script waits
+# for its turn, so the other updates go on meanwhile.
 #
 # aspredicted has no timer: its table is built on another computer
 # (metacheck's data-raw/aspredicted_snapshot.R build, which reads PDF files)
@@ -22,8 +29,8 @@
 # run started again goes on where the stored downloads end. One update runs at
 # a time; a second one waits for it.
 set -u
-SOURCE="${1:?which source: ctgov, ictrp, osf, prospero, databases or aspredicted}"
-case "$SOURCE" in ctgov|ictrp|osf|prospero|databases|aspredicted) ;; *) echo "unknown source $SOURCE"; exit 2 ;; esac
+SOURCE="${1:?which source: ctgov, ictrp, ictrp-check, osf, prospero, databases or aspredicted}"
+case "$SOURCE" in ctgov|ictrp|ictrp-check|osf|prospero|databases|aspredicted) ;; *) echo "unknown source $SOURCE"; exit 2 ;; esac
 WORK="$HOME/snapshots_work"
 CODE="$WORK/snapshots"            # snapshots main: publish.R, private.R, these scripts
 PUBLIC="$WORK/public"             # snapshots data: registries/ (git, shallow)
@@ -41,7 +48,9 @@ DATA="$WORK/data"   # every source adds to its stored downloads
 LOG="$WORK/logs/$SOURCE-$(date -u +%Y-%m).log"
 mkdir -p "$DATA" "$WORK/logs"
 exec >>"$LOG" 2>&1
-exec 9>"$WORK/lock"; flock -w 43200 9 || { echo "$(date -u +%FT%TZ) waited 12 hours for another update"; exit 1; }
+# WHO agreed to one request at a time: the two ICTRP downloads (the weekly one
+# and the check) each hold this file while they ask the portal
+WHO_LOCK="$WORK/who.lock"
 
 say() { echo "$(date -u +%FT%TZ) $*"; }
 finish() { # $1 = OK or FAILED, $2 = what happened
@@ -100,6 +109,20 @@ to_eosc() { # $1 = local folder, $2 = remote folder
     rclone sync "$1" "$2" --exclude '.git/**' --checksum
 }
 
+# The check of every ICTRP trial: its exports and its comparison stay in
+# data/ictrp/check/ and change nothing else, so it runs before the turn of this
+# update; a check that was stopped goes on where it was. The table step below
+# takes its exports.
+if [ "$SOURCE" = ictrp-check ]; then
+  say "check of every ICTRP trial begins"
+  # metacheck's newest code, unless another update is using the folder now
+  flock -n "$WORK/lock" git -C "$METACHECK" pull -q --ff-only || say "metacheck's code was not updated; the copy that is here is used"
+  ( cd "$METACHECK" && METACHECK_SNAPSHOT_DIR="$DATA" flock "$WHO_LOCK" Rscript data-raw/ictrp_snapshot.R check ) ||
+    finish FAILED "step failed: check of every ICTRP trial"
+  SOURCE=ictrp
+fi
+exec 9>"$WORK/lock"; flock -w 43200 9 || finish FAILED "waited 12 hours for another update"
+
 export METACHECK_SNAPSHOT_DIR="$DATA" SNAPSHOTS_OUT_DIR="$PUBLIC" SNAPSHOTS_PRIVATE_DIR="$PRIVATE" \
   SNAPSHOTS_SOURCES="$SOURCE" METACHECK_PATH="$METACHECK"
 unset OSF_PAT GITHUB_PAT
@@ -145,9 +168,23 @@ case "$SOURCE" in
       step "table" Rscript data-raw/ctgov_snapshot.R build
     fi ;;
   ictrp)
-    step "download of the last 90 days" Rscript data-raw/ictrp_snapshot.R update
-    step "download of days not covered" Rscript data-raw/ictrp_snapshot.R gaps
-    step "table" env ICTRP_PARQUET_ONLY=1 Rscript data-raw/ictrp_snapshot.R build ;;
+    # new trials, by date of registration; not while the check asks the portal
+    if flock -n "$WHO_LOCK" true; then
+      step "download of the last 90 days" flock "$WHO_LOCK" Rscript data-raw/ictrp_snapshot.R update
+      step "download of days not covered" flock "$WHO_LOCK" Rscript data-raw/ictrp_snapshot.R gaps
+    else
+      say "the check of every ICTRP trial is downloading; no download of new trials in this update"
+    fi
+    # the table takes the exports of a finished check, unless more trials
+    # changed than ICTRP_CHECK_MAX_CHANGED allows (default 0.2): then they wait
+    # for a run with ICTRP_CHECK_ACCEPT=1. The check's report (numbers only)
+    # is put online.
+    step "table" env ICTRP_PARQUET_ONLY=1 Rscript data-raw/ictrp_snapshot.R build
+    REPORT="$(ls -d "$DATA"/ictrp/check/*/ 2>/dev/null | tail -1)report.txt"
+    [ -f "$REPORT" ] && { rclone copyto "$REPORT" "$REMOTE/status/ictrp_check_report.txt" || true; }
+    grep -l '^held' "$DATA"/ictrp/check/*/status.txt 2>/dev/null | while read -r f; do
+      [ -f "$(dirname "$f")/taken.txt" ] || say "ICTRP check $(basename "$(dirname "$f")") waits: $(head -1 "$f")"
+    done ;;
   osf)
     step "download of new registrations" Rscript data-raw/osf_snapshot.R update
     step "templates" Rscript data-raw/osf_snapshot.R templates
