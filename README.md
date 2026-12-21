@@ -226,9 +226,10 @@ What is in the snapshots now (from `registries/manifest.json`):
 | WHO ICTRP | 16 (see registries/README.md) | 496,546 | 926 | 324 MB | weekly, Monday |
 | OSF Registries | 1 (`osf`) | 330,207 | 1,023 | 2.6 GB | weekly, Thursday |
 | PROSPERO | 1 (`prospero`) | 531,727 | 1,944 | 0.9 GB | daily |
-| **Total** | 19 | 1,975,210 | 4,694 | 4.8 GB | |
+| AsPredicted | 1 (`aspredicted`) | 60,583 | 1,025 | 0.1 GB | by hand |
+| **Total** | 20 | 2,035,793 | 5,719 | 4.9 GB | |
 
-PROSPERO was first published on 21 December 2026. The crosswalk holds 88,992
+PROSPERO and AsPredicted were first published on 21 December 2026. The crosswalk holds 88,992
 numbers in 30 files.
 
 Each update adds new commits (saved versions) to the `data` branch. Do not
