@@ -8,7 +8,8 @@
 #   Rscript registries/publish.R
 #
 # Reads the tables made by metacheck's data-raw/ctgov_snapshot.R,
-# prospero_snapshot.R, ictrp_snapshot.R and osf_snapshot.R (build step) from
+# prospero_snapshot.R, ictrp_snapshot.R, osf_snapshot.R and
+# aspredicted_snapshot.R (build step) from
 # METACHECK_SNAPSHOT_DIR (default ~/metacheck_snapshots), only those named in
 # SNAPSHOTS_SOURCES if set (such as "ctgov"). Tables in Parquet are read a
 # group of records at a time (SNAPSHOTS_GROUP_ROWS, default 40,000), so a
@@ -65,11 +66,18 @@ sources <- list(
     name = "Open Science Framework (Center for Open Science), API v2 registrations",
     url = "https://osf.io/registries",
     terms = paste("OSF terms of use: https://github.com/CenterForOpenScience/cos.io/blob/master/TERMS_OF_USE.md;",
-                  "registrations remain their authors' own, and each registration's page gives its licence, if it has one"))
+                  "registrations remain their authors' own, and each registration's page gives its licence, if it has one")),
+  aspredicted = list(
+    name = "AsPredicted (Wharton Credibility Lab), public preregistrations read from their PDF files",
+    url = "https://aspredicted.org/",
+    terms = paste("AsPredicted Terms of Use (https://aspredicted.org/terms@): authors are told that every",
+                  "preregistration they make a shareable PDF of will eventually be findable by a web search (item 5),",
+                  "and public preregistrations are archived permanently in the Internet Archive (item 8);",
+                  "preregistrations remain their authors' own"))
 )
 
 # Names of registries that are not in metacheck's registry table
-more_names <- c(osf = "OSF Registries")
+more_names <- c(osf = "OSF Registries", aspredicted = "AsPredicted")
 
 # The columns every registry's files have (NA where a source lacks the item),
 # first and in this order; a source's other columns follow. The contact is in
@@ -337,6 +345,106 @@ osf_fields <- function(columns) {
   note[is.na(note) & path %in% "attributes.registration_responses"] <- "the answers to the questions metacheck reads into this field"
   data.frame(registry = "osf", format = "OSF API v2", path = path, label = NA, field = columns,
              type = NA, notes = note)
+}
+
+# AsPredicted's questions and the fields of metacheck's preregistration schema
+# (prereg_schema) they are read into: the same as metacheck's ap_schema(), so
+# AsPredicted's records have the columns the OSF's records have for the same
+# questions. Version 1.05 of the form asks about secondary analyses where
+# version 2.00 asks about outliers.
+ap_fields <- c(
+  AP_created = "date_created",
+  AP_data = "existing_data_explanation",
+  AP_hypotheses = "research_questions",
+  AP_key_dv = "design_dependent_variables",
+  AP_conditions = "study_design_overview",
+  AP_analyses = "statistical_tests",
+  AP_outliers = "outliers_and_exclusions",
+  AP_secondary = "exploratory_analyses",
+  AP_sample_size = "sample_size_text",
+  AP_anything_else = "additional_comments",
+  AP_version = "template_version")
+ap_questions <- c(
+  AP_created = "Created", AP_data = "Data collection. Have any data been collected for this study already?",
+  AP_hypotheses = "Hypothesis. What's the main question being asked or hypothesis being tested in this study?",
+  AP_key_dv = "Dependent variable. Describe the key dependent variable(s) specifying how they will be measured.",
+  AP_conditions = "Conditions. How many and which conditions will participants be assigned to?",
+  AP_analyses = "Analyses. Specify exactly which analyses you will conduct to examine the main question/hypothesis.",
+  AP_outliers = "Outliers and Exclusions. Describe exactly how outliers will be defined and handled, and your precise rule(s) for excluding observations.",
+  AP_secondary = "Secondary analyses (form version 1.05)",
+  AP_sample_size = "Sample Size. How many observations will be collected or what will determine sample size?",
+  AP_anything_else = "Other. Anything else you would like to pre-register?",
+  AP_version = "The form's version, in the foot of each page")
+
+# The sample size as a number when the whole answer is one count, as
+# osf_snapshot.R does for the OSF: digits only, or digits in groups of three
+# with a comma, full stop or space between them, with or without a full stop
+# at the end; up to 7 digits
+whole_count <- function(text) {
+  t <- trimws(sub("\\.$", "", trimws(as.character(text))))
+  grouped <- !is.na(t) & grepl("^[1-9][0-9]{0,2}([,. ][0-9]{3})+$", t)
+  t[grouped] <- gsub("[,. ]", "", t[grouped])
+  out <- rep(NA_integer_, length(t))
+  whole <- !is.na(t) & grepl("^[0-9]{1,7}$", t)
+  out[whole] <- as.integer(t[whole])
+  out
+}
+
+# The public preregistrations on AsPredicted: aspredicted/aspredicted.parquet,
+# written by aspredicted_snapshot.R build, with its private table
+# (private/aspredicted_private.parquet: the authors, and the text of columns
+# before e-mail addresses were masked) put back, so that private.R splits the
+# records as it splits those of the other registries
+read_aspredicted <- function() {
+  path <- file.path(snapshot_dir, "aspredicted", "aspredicted.parquet")
+  if (!file.exists(path)) return(NULL)
+  private_path <- file.path(snapshot_dir, "aspredicted", "private", "aspredicted_private.parquet")
+  priv <- if (file.exists(private_path)) as.data.frame(arrow::read_parquet(private_path))
+  parquet_source(path, "aspredicted", "aspredicted", function(x) {
+    if (!is.null(priv)) {
+      p <- priv[match(x$id, priv$id), , drop = FALSE]
+      for (col in setdiff(names(priv), "id")) {
+        if (col %in% names(x)) x[[col]] <- ifelse(is.na(p[[col]]), x[[col]], p[[col]]) else x[[col]] <- p[[col]]
+      }
+    }
+    # (`AP_title` in a table of before the column was called `title`)
+    if ("AP_title" %in% names(x)) {
+      x$title <- dplyr::coalesce(x$title, x$AP_title)
+      x$AP_title <- NULL
+    }
+    data_answer <- x$AP_data
+    names(x)[names(x) %in% names(ap_fields)] <- ap_fields[names(x)[names(x) %in% names(ap_fields)]]
+    x$template_name <- "AsPredicted"
+    # the day it was made, as the OSF gives its dates (the time, in Pacific
+    # time, is in created_raw)
+    x$date_created <- mc$.ap_iso_date(x$date_created)
+    x$date_registered <- x$AP_registered
+    x$AP_registered <- NULL
+    x$sample_size <- whole_count(x$sample_size_text)
+    # registered before the data were collected: the form asks whether any
+    # were; "It's complicated" (some data, explained) is neither
+    x$registered_prospectively <- ifelse(grepl("^\\s*No\\b", data_answer), TRUE, NA)
+    x
+  })
+}
+
+# The fields of AsPredicted's columns: the form's question, or the item of
+# the PDF
+ap_fields_table <- function(columns) {
+  columns <- setdiff(columns, c("registry", "source", "snapshot_date"))
+  q <- stats::setNames(names(ap_fields), ap_fields)
+  label <- unname(ap_questions[q[columns]])
+  notes <- c(
+    id = "the code in the PDF's address", url = "the PDF's address", title = "the title at the top of the PDF",
+    date_created = "the day in Created (the time is in created_raw)",
+    sample_size = "only when the whole answer is a number",
+    sample_size_text = "the full answer about the sample size",
+    registered_prospectively = "TRUE when the answer about data collection begins with No; NA for It's complicated",
+    date_registered = "the day the preregistration was made",
+    template_name = "always AsPredicted")
+  data.frame(registry = "aspredicted", format = "AsPredicted PDF (2015-)",
+             path = ifelse(is.na(label), NA, "PDF"), label = label, field = columns,
+             type = NA, notes = unname(notes[columns]))
 }
 
 # --- writing ----------------------------------------------------------------
@@ -617,7 +725,8 @@ publish_registry <- function(src, registry) {
   list(entry = entry, columns = w$in_order[w$in_order %in% w$seen])
 }
 
-readers <- list(ctgov = read_ctgov, prospero = read_prospero, ictrp = read_ictrp, osf = read_osf)
+readers <- list(ctgov = read_ctgov, prospero = read_prospero, ictrp = read_ictrp, osf = read_osf,
+                aspredicted = read_aspredicted)
 # SNAPSHOTS_SOURCES limits the publish to some sources (comma separated), such
 # as "ctgov" while the others are still being downloaded
 only <- trimws(strsplit(Sys.getenv("SNAPSHOTS_SOURCES", ""), ",")[[1]])
@@ -711,6 +820,13 @@ if ("osf" %in% names(columns)) {
 } else if ("osf" %in% names(entries) && file.exists(fields_path)) {
   was <- utils::read.delim(fields_path, quote = "", na.strings = "", colClasses = "character")
   fields <- rbind(fields, was[was$registry %in% "osf", names(fields), drop = FALSE])
+}
+# AsPredicted's columns, the same way
+if ("aspredicted" %in% names(columns)) {
+  fields <- rbind(fields, ap_fields_table(columns$aspredicted)[, names(fields)])
+} else if ("aspredicted" %in% names(entries) && file.exists(fields_path)) {
+  was <- utils::read.delim(fields_path, quote = "", na.strings = "", colClasses = "character")
+  fields <- rbind(fields, was[was$registry %in% "aspredicted", names(fields), drop = FALSE])
 }
 fields <- fields[!is_private(fields$field), , drop = FALSE]
 utils::write.table(fields, fields_path, sep = "\t", quote = FALSE, row.names = FALSE, na = "")

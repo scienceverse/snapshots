@@ -27,6 +27,7 @@ https://raw.githubusercontent.com/scienceverse/snapshots/data/registries/...
 | `ctgov` | [ClinicalTrials.gov](https://clinicaltrials.gov/) (US National Library of Medicine) | 616,730 studies | its public API (version 2), 1,000 studies per request | weekly, Saturday 03:00 UTC: the studies changed since the last download; every 182 days all studies | public domain (US government work) |
 | 16 folders, see below | [WHO International Clinical Trials Registry Platform](https://trialsearch.who.int/) (ICTRP) | 496,546 trials | the search portal's XML export, by month of registration, one request at a time, with WHO's consent | weekly, Monday 03:00 UTC: the months of the last 90 days again, and any days no stored export covers | [WHO ICTRP terms](https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database): credit WHO ICTRP, keep the data current, show the date WHO processed them, no marketing, promotional or commercial use |
 | `osf` | [OSF Registries](https://osf.io/registries) (Center for Open Science) | 330,207 registrations | the OSF API (version 2), 100 registrations per request, without a personal token; registrations the OSF no longer lists come from an earlier download (up to May 2024) | weekly, Thursday 03:00 UTC: the registrations made since the last download | [OSF terms of use](https://github.com/CenterForOpenScience/cos.io/blob/master/TERMS_OF_USE.md); registrations remain their authors' own, and each registration's page gives its licence, if it has one |
+| `aspredicted` | [AsPredicted](https://aspredicted.org/) (Wharton Credibility Lab) | the public preregistrations that could be read (about 63,000) | AsPredicted has no list or bulk download: the public preregistrations' PDF files, from a download of July 2024, the Internet Archive and aspredicted.org, read by metacheck's `data-raw/aspredicted_snapshot.R` on another computer; the PDF files are not kept | by hand, when a new table is built (`update.sh aspredicted`) | [AsPredicted terms of use](https://aspredicted.org/terms@): authors are told that every preregistration they make a shareable PDF of will eventually be findable by a web search (item 5), and public preregistrations are archived permanently in the Internet Archive (item 8); preregistrations remain their authors' own |
 | (`prospero`, not published) | [PROSPERO](https://www.crd.york.ac.uk/PROSPERO/) (Centre for Reviews and Dissemination, University of York) | 531,763 systematic reviews downloaded (not published) | the API its own pages use, with CRD's consent, one record at a time, about three per second | not updated: its timer is not installed on the EOSC computer | CRD agrees that it may be shared here, as a backup that also reduces the load on PROSPERO; credit PROSPERO (CRD, University of York) |
 
 PROSPERO's records are stored on the EOSC computer, and `publish.R` and
@@ -84,6 +85,17 @@ given as it was entered, in `responses_json`, under the template's own
 question keys. `osf_questions.parquet` gives the wording of those
 questions, by template and key, and `osf_templates.parquet` each template
 as the OSF gives it.
+
+### The AsPredicted preregistrations
+
+AsPredicted's preregistrations answer the same eight or nine questions
+(hypothesis, dependent variable, conditions, analyses, outliers and
+exclusions, sample size, anything else, and whether data were already
+collected). Their answers are in the columns of metacheck's preregistration
+schema that the OSF's registrations use for the same questions (as
+metacheck's `ap_schema()` reads them), so the two can be searched and
+compared together. The authors' names and e-mail addresses are in the
+private part only.
 
 ## Layout
 
@@ -207,7 +219,7 @@ own columns. A source's other columns follow.
 |---|---|---|---|
 | `id` | text | the registration number, in the form metacheck's `registration_ids()` gives | all |
 | `registry` | text | the registry's short name, the same as the folder (`ctgov`, `anzctr`, `osf` ...) | all |
-| `source` | text | where the record was taken from: `ctgov`, `ictrp` or `osf` | all |
+| `source` | text | where the record was taken from: `ctgov`, `ictrp`, `osf` or `aspredicted` | all |
 | `url` | text | the registration's page: on ClinicalTrials.gov, on the registry's own site as the ICTRP gives it (or the ICTRP's own page when it gives none), or on the OSF | all |
 | `title` | text | the public (brief) title | all |
 | `date_registered` | text, `YYYY-MM-DD` | the day the registration was submitted (ClinicalTrials.gov: first submitted; ICTRP: date of registration; OSF: date registered) | all |
@@ -294,6 +306,29 @@ answers in the OSF's older form, for text that `responses_json` lacks), and
 `statistical_tests`, `inference_criteria`, `data_exclusion_criteria`,
 `missing_data_handling` and many more, one for each kind of question in
 each template.
+
+### Columns of AsPredicted
+
+AsPredicted's files have the common columns, the columns of metacheck's
+preregistration schema its questions fill, and what the PDF gives besides.
+`fields.tsv` gives the question of each (rows with `registry`
+`aspredicted`). The schema columns are `research_questions` (the
+hypothesis), `design_dependent_variables`, `study_design_overview` (the
+conditions), `statistical_tests` (the analyses), `outliers_and_exclusions`,
+`exploratory_analyses` (the secondary analyses of form version 1.05),
+`sample_size_text`, `additional_comments` (anything else),
+`existing_data_explanation` (the answer about data collection) and
+`date_created`; `template_name` is `AsPredicted` and `template_version` the
+form's version. `registered_prospectively` is true when the answer about
+data collection is that none were collected, and empty for "It's
+complicated". The other columns describe the PDF: `AP_number` (the
+preregistration's number), `AP_anonymous`, `AP_bundle`, `AP_status`,
+`AP_public` and `public_date` (when it was made public), `created_raw` and
+`public_raw` (the dates as written), `n_questions`, `form`,
+`other_questions` (questions of forms that are not one of the usual
+versions), `pages`, `title_lines`, `footer_text`, `footer_url`,
+`footer_archive_url`, `pdf_producer`, `pdf_created`, `pdf_generated`,
+`file_size`, `problems` (what the reading found odd) and `backup_name`.
 
 ### `fields.tsv`
 
@@ -485,12 +520,13 @@ tables:
 
 | Table | Contents |
 |---|---|
-| `registries` | one row per registry: `reg` (its number in the other tables), `registry`, `name`, `records`, `snapshot_date` |
+| `registries` | one row per registry: `reg` (its number in the other tables), `registry`, `name`, `records`, `snapshot_date`, `grp` (1 for the registries of preregistrations, the OSF and AsPredicted; 2 for the others) |
 | `kinds` | the kinds of study: 1 interventional, 2 observational, 3 other |
-| `f` | one row per record, for the filters: `reg`, `year` (registered), `kind`, `prosp` (registered before the start: 1, 0 or empty), `n` (sample size) |
+| `f` | one row per record, for the filters: `reg`, `year` (registered), `kind`, `prosp` (registered before the start: 1, 0 or empty), `n` (sample size), `grp` (1 preregistration, 2 other registration) |
 | `r` | the common columns except the three long texts |
 | `x` | the long texts: `interventions`, `primary_outcomes`, `secondary_outcomes`, read when a record is opened |
-| `t` | the full-text index (FTS5) of the number, title, conditions, interventions, outcomes and sponsor, without the texts themselves; its column `tags` holds the filter values as words (`reg4`, `y2021`, `k1`, `p1`), so a filter is searched together with the words |
+| `s` | the preregistrations only (OSF and AsPredicted): `template_name`, and in `z` the answers in the fields of metacheck's preregistration schema with `template_version`, as one JSON object of the fields that have an answer, compressed with zlib (a browser unpacks it with `DecompressionStream("deflate")`), read when a record is opened |
+| `t` | the full-text index (FTS5) of the number, title, conditions, interventions, outcomes and sponsor, and of the preregistrations' answers in one column per group of questions: `questions` (research questions, hypotheses), `design` (design, independent and manipulated variables, blinding, randomisation), `variables` (dependent and measured variables, indices), `sample` (sample size, its rationale, stopping rule, data collection, existing data), `analyses` (statistical tests, transformations, inference criteria, exploratory analyses), `exclusions` (exclusion criteria, outliers, missing data) and `other` (description, other comments); without the texts themselves. Its column `tags` holds the filter values as words (`reg4`, `y2021`, `k1`, `p1`, `g1`), so a filter is searched together with the words |
 
 A record's `rowid` is its place in the order of registration (records
 without a date first), so a search lists the newest first without sorting.

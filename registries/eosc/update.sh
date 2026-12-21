@@ -2,7 +2,13 @@
 # Update of one source of the registry snapshots, run on the EOSC computer
 # eosc-small by systemd timers (see the .timer files next to this script):
 #
-#   update.sh ctgov | ictrp | osf | prospero | databases
+#   update.sh ctgov | ictrp | osf | prospero | databases | aspredicted
+#
+# aspredicted has no timer: its table is built on another computer
+# (metacheck's data-raw/aspredicted_snapshot.R build, which reads PDF files)
+# and copied with its private table to $DATA/aspredicted/ (aspredicted.parquet
+# and private/aspredicted_private.parquet); then update.sh aspredicted
+# publishes it, run by hand.
 #
 # Downloads what is new, builds the source's table, publishes it with
 # registries/publish.R into a copy of what is online, checks the files, and
@@ -16,8 +22,8 @@
 # run started again goes on where the stored downloads end. One update runs at
 # a time; a second one waits for it.
 set -u
-SOURCE="${1:?which source: ctgov, ictrp, osf, prospero or databases}"
-case "$SOURCE" in ctgov|ictrp|osf|prospero|databases) ;; *) echo "unknown source $SOURCE"; exit 2 ;; esac
+SOURCE="${1:?which source: ctgov, ictrp, osf, prospero, databases or aspredicted}"
+case "$SOURCE" in ctgov|ictrp|osf|prospero|databases|aspredicted) ;; *) echo "unknown source $SOURCE"; exit 2 ;; esac
 WORK="$HOME/snapshots_work"
 CODE="$WORK/snapshots"            # snapshots main: publish.R, private.R, these scripts
 PUBLIC="$WORK/public"             # snapshots data: registries/ (git, shallow)
@@ -154,6 +160,11 @@ case "$SOURCE" in
     # the build keeps its rows per folder of downloads (build_parts) and builds
     # only the folders with new records, or all when the reading code changed
     step "table" env METACHECK_BUILD_CORES=2 Rscript data-raw/prospero_snapshot.R build ;;
+  aspredicted)
+    # built on another computer (see the top of this file)
+    [ -f "$DATA/aspredicted/aspredicted.parquet" ] || finish FAILED "no table in $DATA/aspredicted"
+    [ -f "$DATA/aspredicted/private/aspredicted_private.parquet" ] || finish FAILED "no private table in $DATA/aspredicted/private"
+    say "the table built elsewhere: $(stat -c '%y' "$DATA/aspredicted/aspredicted.parquet" | cut -c1-16)" ;;
 esac
 fi
 
