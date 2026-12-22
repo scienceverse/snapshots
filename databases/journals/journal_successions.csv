@@ -1540,7 +1540,7 @@ Q1507352,Oriental Daily News
 Q1507352,on.cc
 Q1507755,Hürriyet Daily News and Economic Review
 Q1507755,Turkish Daily News
-Q1507987,New York (magazine)
+Q1507987,New York
 Q1507987,Vulture (blog)
 Q1513942,GLJ
 Q1513942,German Law Journal
@@ -11487,7 +11487,7 @@ Q15759928,Monatshefte
 Q15759935,Aufklaerung
 Q15759935,Aufklärung
 Q15759939,BZN
-Q15759939,Bulletin of Zoological Nomenclature
+Q15759939,The Bulletin of Zoological Nomenclature
 Q15759944,Inter-American Law Review
 Q15759944,The University of Miami inter-American law review
 Q15759947,Journal of the Maryland State Dental Association
@@ -14797,8 +14797,6 @@ Q21385082,"Stuttgarter Beiträge zur Naturkunde. Serie A, Biologie"
 Q21385087,ISSN 0341-0153
 Q21385087,"Stutt. Beitr. Naturkd., B"
 Q21385087,Stuttgarter Beiträge zur Naturkunde (B)
-Q21385089,Genus (Wrocław)
-Q21385089,Genus - International Journal of Invertebrate Taxonomy
 Q21385091,Breviora
 Q21385091,ISSN 0006-9698
 Q21385095,Palaeontological Bulletin
@@ -14916,7 +14914,8 @@ Q21385267,Special publications - Western Australian Museum
 Q21385267,"Western Australian Museum, Special Publication"
 Q21385269,"Memoirs of the College of Science, University of Kyoto, Series B"
 Q21385269,Memoirs of the College of Science; Kyoto Imperial University. Series B. Biology
-Q21385270,Entomologische Zeitschrift
+Q21385270,Ent. Zeit.
+Q21385270,Entomol. Z.
 Q21385272,ISSN 0084-5604
 Q21385272,Vestnik zoologii
 Q21385276,"aqua, International Journal of Ichthyology"
@@ -54610,3 +54609,5 @@ Q142849854,ALJR
 Q142849854,Australian Law Journal Reports
 Q142849875,AIPC
 Q142849875,Australian Intellectual Property Cases
+Q142860782,JOGFOR
+Q142860782,Journal of Global Food Research
