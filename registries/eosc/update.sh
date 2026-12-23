@@ -11,11 +11,14 @@
 # update. That download takes many hours and runs before this script waits
 # for its turn, so the other updates go on meanwhile.
 #
-# aspredicted has no timer: its table is built on another computer
-# (metacheck's data-raw/aspredicted_snapshot.R build, which reads PDF files)
-# and copied with its private table to $DATA/aspredicted/ (aspredicted.parquet
-# and private/aspredicted_private.parquet); then update.sh aspredicted
-# publishes it, run by hand.
+# aspredicted: its tables were built once on another computer (metacheck's
+# data-raw/aspredicted_snapshot.R build, which read some 60,000 PDF files) and
+# copied to $DATA/aspredicted/. Every day (snapshots-aspredicted.timer) the
+# script's update step adds the preregistrations AsPredicted added to its
+# backup at the Internet Archive since then, read from their PDF files. It does
+# not use ResearchBox's API (ASPREDICTED_API is not set: ResearchBox blocks its
+# key easily, and refused it from this computer). When the tables did not
+# change, nothing is published.
 #
 # Downloads what is new, builds the source's table, publishes it with
 # registries/publish.R into a copy of what is online, checks the files, and
@@ -200,10 +203,18 @@ case "$SOURCE" in
     # the whole table twice (8 GB) and nothing here reads them
     step "table" env METACHECK_BUILD_CORES=2 PROSPERO_PARQUET_ONLY=1 Rscript data-raw/prospero_snapshot.R build ;;
   aspredicted)
-    # built on another computer (see the top of this file)
+    # built once on another computer, then added to each day (see the top of
+    # this file); nothing new, nothing published
     [ -f "$DATA/aspredicted/aspredicted.parquet" ] || finish FAILED "no table in $DATA/aspredicted"
     [ -f "$DATA/aspredicted/private/aspredicted_private.parquet" ] || finish FAILED "no private table in $DATA/aspredicted/private"
-    say "the table built elsewhere: $(stat -c '%y' "$DATA/aspredicted/aspredicted.parquet" | cut -c1-16)" ;;
+    BEFORE="$(stat -c %Y "$DATA/aspredicted/aspredicted.parquet")"
+    # (at most 600 PDFs a day, about 2 hours, while the other updates wait;
+    # the PDFs left are looked at the next day)
+    step "new preregistrations" env -u ASPREDICTED_API -u RESEARCHBOX_API_KEY ASPREDICTED_DOWNLOADS=600 Rscript data-raw/aspredicted_snapshot.R update
+    if [ "$(stat -c %Y "$DATA/aspredicted/aspredicted.parquet")" = "$BEFORE" ]; then
+      finish OK "no new preregistrations ($(cat "$DATA/aspredicted/update/last.txt" 2>/dev/null))"
+    fi
+    say "$(cat "$DATA/aspredicted/update/last.txt")" ;;
 esac
 fi
 

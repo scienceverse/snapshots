@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly copy of eosc-small's downloads and private tables to pCloud (registries/eosc/backup.sh)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+TimeoutStartSec=infinity
+ExecStart=/home/ubuntu/snapshots_work/snapshots/registries/eosc/backup.sh
