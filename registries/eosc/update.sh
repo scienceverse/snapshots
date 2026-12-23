@@ -112,6 +112,23 @@ to_eosc() { # $1 = local folder, $2 = remote folder
     rclone sync "$1" "$2" --exclude '.git/**' --checksum
 }
 
+# Run an upload to the EOSC again while the storage refuses our keys: twice
+# (2026-12-21 and 2026-12-23) it answered "403 SignatureDoesNotMatch" to every
+# request with the keys for 2 to 5 hours, and then accepted them again. A
+# failure while the keys are accepted is not tried again. Every 30 minutes, for
+# at most 6 hours (EOSC_RETRY_WAIT seconds, EOSC_RETRY_TRIES times).
+eosc_keys_work() { rclone lsd "${REMOTE%%:*}:" >/dev/null 2>&1; }
+eosc_retry() {
+  local try=0 tries="${EOSC_RETRY_TRIES:-12}" wait="${EOSC_RETRY_WAIT:-1800}"
+  until "$@"; do
+    eosc_keys_work && return 1
+    try=$((try + 1))
+    [ "$try" -le "$tries" ] || return 1
+    say "the EOSC storage refuses the keys; trying again in $((wait / 60)) minutes ($try of $tries)"
+    sleep "$wait"
+  done
+}
+
 # The check of every ICTRP trial: its exports and its comparison stay in
 # data/ictrp/check/ and change nothing else, so it runs before the turn of this
 # update; a check that was stopped goes on where it was. The table step below
@@ -149,7 +166,7 @@ if [ "$SOURCE" = databases ]; then
   SUMMARY="$(cat "$DATA/summary_databases.txt" 2>/dev/null)"
   step "public files to GitHub" commit_in_parts "$PUBLIC" data "Data: databases update of $DAY ($SUMMARY)"
   COMMIT="$(git -C "$PUBLIC" rev-parse HEAD)"
-  step "public files to the EOSC" to_eosc "$PUBLIC/databases" "$REMOTE/databases"
+  step "public files to the EOSC" eosc_retry to_eosc "$PUBLIC/databases" "$REMOTE/databases"
   step "files at the EOSC" Rscript "$CODE/databases/publish.R" online "$EOSC_URL"
   step "files at GitHub" Rscript "$CODE/databases/publish.R" online "$GITHUB_RAW/$COMMIT"
   fresh_copy "$PUBLIC" data || true
@@ -230,10 +247,10 @@ SUMMARY="$(cat "$DATA/summary_$SOURCE.txt" 2>/dev/null)"
 
 # 3. upload: private first, then public; GitHub, then the EOSC
 step "private files to GitHub" commit_in_parts "$PRIVATE" main "Private part: $SOURCE update of $DAY"
-step "private files to the EOSC" to_eosc "$PRIVATE/registries_private" "$REMOTE_PRIVATE/registries_private"
+step "private files to the EOSC" eosc_retry to_eosc "$PRIVATE/registries_private" "$REMOTE_PRIVATE/registries_private"
 step "public files to GitHub" commit_in_parts "$PUBLIC" data "Data: $SOURCE update of $DAY ($SUMMARY)"
 COMMIT="$(git -C "$PUBLIC" rev-parse HEAD)"
-step "public files to the EOSC" to_eosc "$PUBLIC/registries" "$REMOTE/registries"
+step "public files to the EOSC" eosc_retry to_eosc "$PUBLIC/registries" "$REMOTE/registries"
 
 # 4. both public addresses give the new records (GitHub by commit, which is not cached)
 step "lookups at the EOSC" Rscript "$CHECKS" "$SOURCE" online "$EOSC_URL"
@@ -248,7 +265,10 @@ step "lookups at GitHub" Rscript "$CHECKS" "$SOURCE" online "$GITHUB_RAW/$COMMIT
 SEARCH="$WORK/search"
 search_db() {
   SQLITE_TMPDIR="$WORK" Rscript "$CODE/registries/search_db.R" "$PUBLIC/registries" "$SEARCH" &&
-    rclone copy "$SEARCH" "$REMOTE/search" --exclude registrations.json --transfers 8 &&
+    eosc_retry search_db_upload
+}
+search_db_upload() {
+  rclone copy "$SEARCH" "$REMOTE/search" --exclude registrations.json --transfers 8 &&
     rclone copyto "$SEARCH/registrations.json" "$REMOTE/search/registrations.json" --header-upload "Cache-Control: no-cache" &&
     rclone sync "$SEARCH" "$REMOTE/search" --exclude registrations.json &&
     # the first chunk the description names is online and is an SQLite database
