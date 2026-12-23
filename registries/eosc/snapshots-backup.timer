@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly copy of eosc-small's downloads to pCloud
+
+[Timer]
+OnCalendar=Sun *-*-* 09:00:00 UTC
+Persistent=true
+Unit=snapshots-backup.service
+
+[Install]
+WantedBy=timers.target

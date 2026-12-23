@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily update of the aspredicted registry snapshot
+
+[Timer]
+OnCalendar=*-*-* 11:00:00 UTC
+Persistent=true
+Unit=snapshots-update@aspredicted.service
+
+[Install]
+WantedBy=timers.target

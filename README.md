@@ -178,8 +178,9 @@ in progress; they play no part in the snapshots.
 | `registries/eosc/update.sh` | the program the EOSC computer runs for each update: download, build, publish, check, upload (see "How the snapshots are updated") |
 | `registries/eosc/checks.R` | the checks `update.sh` runs: that a ClinicalTrials.gov download is complete, that the new files are complete and match their checksums, and that 200 records can be looked up at each public address |
 | `registries/eosc/snapshots-update@.service` | the systemd service (a description of a program for Linux's service manager) that runs `update.sh <source>` as user `ubuntu` |
-| `registries/eosc/snapshots-ctgov.timer`, `-ictrp.timer`, `-osf.timer`, `-databases.timer`, `-prospero.timer` | the systemd timers (schedules kept by Linux's service manager) that start the service for each source |
+| `registries/eosc/snapshots-ctgov.timer`, `-ictrp.timer`, `-osf.timer`, `-databases.timer`, `-prospero.timer`, `-aspredicted.timer` | the systemd timers (schedules kept by Linux's service manager) that start the service for each source |
 | `registries/eosc/site_code.sh`, `snapshots-sitecode.service`, `snapshots-sitecode.timer` | not a registry: copies the code search and the variables of the Scienceverse Database website from its GitHub release `code-index` to the EOSC container, every 2 hours (see "The website's code search and variables") |
+| `registries/eosc/backup.sh`, `snapshots-backup.service`, `snapshots-backup.timer` | not a registry: copies the stored downloads and the private tables of the EOSC computer to pCloud every week (see "The weekly copy to pCloud") |
 | `databases/publish.R` | fetches the smaller databases (FLoRA, Retraction Watch, Wikidata journal names, the Problematic Paper Screener's lists), checks them, and writes `databases/` with its `manifest.json`; with the argument `online <address>` it checks that the files at a public address are the ones written |
 
 The download scripts themselves are not in this repository. They are in
@@ -226,7 +227,7 @@ What is in the snapshots now (from `registries/manifest.json`):
 | WHO ICTRP | 16 (see registries/README.md) | 496,546 | 926 | 324 MB | weekly, Monday |
 | OSF Registries | 1 (`osf`) | 330,207 | 1,023 | 2.6 GB | weekly, Thursday |
 | PROSPERO | 1 (`prospero`) | 531,727 | 1,944 | 0.9 GB | daily |
-| AsPredicted | 1 (`aspredicted`) | 60,583 | 1,025 | 0.1 GB | by hand |
+| AsPredicted | 1 (`aspredicted`) | 60,583 | 1,025 | 0.1 GB | daily |
 | **Total** | 20 | 2,035,793 | 5,719 | 4.9 GB | |
 
 PROSPERO and AsPredicted were first published on 21 December 2026. The crosswalk holds 88,992
@@ -316,6 +317,8 @@ running again.
 | `snapshots-osf.timer` | Thursday, 03:00 | `update.sh osf` | OSF Registries |
 | `snapshots-ctgov.timer` | Saturday, 03:00 | `update.sh ctgov` | ClinicalTrials.gov |
 | `snapshots-prospero.timer` | every day, 19:00 | `update.sh prospero` | PROSPERO: the reviews registered since the last update |
+| `snapshots-aspredicted.timer` | every day, 11:00 | `update.sh aspredicted` | AsPredicted: the preregistrations added to AsPredicted's backup at the Internet Archive, read from their PDF files; nothing is published when there are none |
+| `snapshots-backup.timer` | Sunday, 09:00 | `backup.sh` (through `snapshots-backup.service`) | the copy of the stored downloads and the private tables to pCloud (see below) |
 | `snapshots-sitecode.timer` | every 2 hours, at :20 | `site_code.sh` (through `snapshots-sitecode.service`) | the Scienceverse Database website's code search and variables in the container (see below) |
 
 Only one update runs at a time. A second one waits for the lock, for at
@@ -355,6 +358,29 @@ removed. Each run writes one line to `status/sitecode_update.txt` and
 `~/snapshots_work/logs/sitecode-<year>-<month>.log`. Nothing in them is
 personal: the code is what the studies shared, the variables their names,
 labels and statistics.
+
+### The weekly copy to pCloud
+
+The published files are in four places, but the stored downloads they are
+built from (`~/snapshots_work/data/<source>/`) are only on the EOSC computer:
+PROSPERO's records of reviews it no longer lists, every OSF and ICTRP download,
+the AsPredicted tables. `registries/eosc/backup.sh`, every Sunday at 09:00,
+packs each source's folder and the private tables (`~/snapshots_work/private`,
+without its git store, which is on GitHub) into one tar file each, and copies
+them to pCloud, folder `Applications/metacheck/backups/eosc-small/`, with rclone
+(remote `pcloud`). `current/<name>.tar` is the newest copy of each folder, with
+its checksum (`.tar.sha256`); a copy a newer one replaced moves to
+`old/<day>/` and is kept for 5 weeks. `current/kuma/` holds Uptime Kuma's
+database as its nightly copy in the EOSC container has it. The tar files list
+their files in a fixed order, so an unchanged folder gives the same file and is
+not sent again. The folders are packed while the registry updates wait for the
+lock (about 10 minutes); the upload runs after it is given back. Each run
+writes one line to `status/backup_update.txt` and
+`~/snapshots_work/last_backup.txt` (counts and sizes only), and its output to
+`~/snapshots_work/logs/backup-<year>-<month>.log`. To restore a folder:
+`rclone copy pcloud:backups/eosc-small/current/<name>.tar .` and
+`tar -xf <name>.tar -C ~/snapshots_work/data` (`-C ~/snapshots_work` for
+`private.tar`).
 
 ### What one update does
 
@@ -574,6 +600,8 @@ needs. The script's opening comments list its tables.
 | An update failed | Read the line in `status/<source>_update.txt` or `~/snapshots_work/last_<source>.txt`, then the end of `~/snapshots_work/logs/<source>-<year>-<month>.log`, which names the step. Fix the cause and start the update again: `sudo systemctl start snapshots-update@<source>.service`, or run `~/snapshots_work/snapshots/registries/eosc/update.sh <source>` as `ubuntu`. Downloads go on where they stopped. |
 | The upload failed after the table was built | Run `SNAPSHOTS_PUBLISH_ONLY=1 ~/snapshots_work/snapshots/registries/eosc/update.sh <source>`: it skips the download and publishes the table that is there. |
 | The website's code search or variables were not copied | Read `status/sitecode_update.txt`, then `~/snapshots_work/logs/sitecode-<year>-<month>.log`. A wrong checksum usually means the release was being replaced; the next run tries again. To copy the same index again, remove `~/snapshots_work/site_code/done_code.sha256` (or `done_vars.sha256`) and run `sudo systemctl start snapshots-sitecode.service`. |
+| The weekly copy to pCloud failed | Read `status/backup_update.txt`, then `~/snapshots_work/logs/backup-<year>-<month>.log`. Check that pCloud answers: `rclone about pcloud:`. Start it again with `sudo systemctl start snapshots-backup.service`. |
+| An AsPredicted update added nothing for a long time | Read `~/snapshots_work/data/aspredicted/update/last.txt` and `files.tsv` (what was done with each PDF of the backup). PDFs that could not be read correctly are in `update/review/` with the reasons in `review.tsv`; they are not added. |
 | "waited 12 hours for another update" | Another update is still running, or has hung. Check with `systemctl list-units 'snapshots-update@*'` and look in its log. |
 | "less than 2 GB of free disk" | Free space on `/mnt/fast`. The largest items are the stored downloads in `~/snapshots_work/data/`; `ctgov/previous/` holds the ClinicalTrials.gov downloads made before the current full download and is not used by the updates. |
 | "no private index file" | `~/snapshots_work/private/registries_private/manifest.json` is missing: the copy of snapshots-private failed. Check that the deploy key still works (`ssh -T github-snapshots-private`). |
