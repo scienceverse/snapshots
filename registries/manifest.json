@@ -1,7 +1,7 @@
 {
   "topic": "registries",
   "layout_version": 1,
-  "generated": "2026-12-23T21:07:22Z",
+  "generated": "2026-12-24T11:33:06Z",
   "lookup": "A record of registry R with number N (in the form of metacheck's registration_ids()) is in registries/R/<the first prefix_length characters of N, with characters other than letters, digits and '-' as '_'>.parquet, in the row whose id is N. A number N of registry K given as another registry's secondary id is in registries/crosswalk/K.parquet (key = N). A registry whose entry has `changes` (such as ctgov) is updated between full downloads by adding files: look N up first in the file of changes$index (registries/R/changes/index.parquet, columns id and path); when N is there, its current record is in the file at path.",
   "common_columns": ["id", "registry", "source", "url", "title", "date_registered", "date_start", "registered_prospectively", "days_registered_after_start", "sample_size", "sample_size_text", "primary_outcomes", "secondary_outcomes", "conditions", "interventions", "study_type", "status", "sponsor", "countries", "secondary_ids", "date_last_update", "snapshot_date"],
   "registries": {
@@ -187,8 +187,8 @@
           "terms": "AsPredicted Terms of Use (https://aspredicted.org/terms@): authors are told that every preregistration they make a shareable PDF of will eventually be findable by a web search (item 5), and public preregistrations are archived permanently in the Internet Archive (item 8); preregistrations remain their authors' own"
         }
       ],
-      "snapshot_date": "2026-12-21",
-      "records": 60583,
+      "snapshot_date": "2026-12-24",
+      "records": 60593,
       "prefix_length": 2,
       "files": [
         {
@@ -242,10 +242,10 @@
         },
         {
           "path": "registries/aspredicted/28.parquet",
-          "records": 71,
-          "bytes": 119443,
-          "sha256": "3cd5a61d919a40fde28d99b6f4d14e84f3c2fc5c0615fc67f1c104449e6b07d5",
-          "data_hash": "d41130fa8ae3504b"
+          "records": 72,
+          "bytes": 121789,
+          "sha256": "d1bc21dbd9ec3cc4a4d00a595e2cb5e7fb748ae1f68164e59f36c3571bd8e30b",
+          "data_hash": "4b24d2f039633421"
         },
         {
           "path": "registries/aspredicted/29.parquet",
@@ -291,10 +291,10 @@
         },
         {
           "path": "registries/aspredicted/2f.parquet",
-          "records": 72,
-          "bytes": 123330,
-          "sha256": "4cb8d50a68c16f35c4fcb8af4f1a74023aca51571588cb4b17aa42d6483283c3",
-          "data_hash": "4d3d61d16e6e2a30"
+          "records": 73,
+          "bytes": 124466,
+          "sha256": "3ed0b3a0abf012dbd6fe3f047097c0ab326914c0f9cb914a08418c7fb3a4db63",
+          "data_hash": "84e7a447937ed794"
         },
         {
           "path": "registries/aspredicted/2g.parquet",
@@ -431,10 +431,10 @@
         },
         {
           "path": "registries/aspredicted/33.parquet",
-          "records": 64,
-          "bytes": 114567,
-          "sha256": "fc43e7e5e04c8b994be893c57e468e80ec74023322bdca20d1d12aa3d4b527cb",
-          "data_hash": "f6aa528ea97172b8"
+          "records": 65,
+          "bytes": 117537,
+          "sha256": "f74e3947ccfc92067c3f40fa5b6e06ec6c22b5e20c60f59241cc7d2580dd1b02",
+          "data_hash": "81b46050f6c2ad4e"
         },
         {
           "path": "registries/aspredicted/34.parquet",
@@ -823,10 +823,10 @@
         },
         {
           "path": "registries/aspredicted/4t.parquet",
-          "records": 78,
-          "bytes": 140232,
-          "sha256": "a602022f82a85f3d8d9a735f49f65769e24fe81f6f9ac5e131ce03b673145916",
-          "data_hash": "43abd3761c297fdf"
+          "records": 79,
+          "bytes": 141141,
+          "sha256": "fb7f7a07326c3fc2e9d17d48ef548aee69b006ed14aeb052a5580f74caaa3918",
+          "data_hash": "ce52d8ee3cc2405f"
         },
         {
           "path": "registries/aspredicted/4u.parquet",
@@ -900,10 +900,10 @@
         },
         {
           "path": "registries/aspredicted/56.parquet",
-          "records": 69,
-          "bytes": 128200,
-          "sha256": "ae17abbe12ffce8b0f0401dca86a762dc147f92f8cc6ba2784099dc55e251a45",
-          "data_hash": "bfc8b010aa54b939"
+          "records": 70,
+          "bytes": 129933,
+          "sha256": "571478e09c85e9e4ca876b347e7878ff6b163bda48a6bd10ca453d868a28cc6c",
+          "data_hash": "d0c40b0ef8c96b05"
         },
         {
           "path": "registries/aspredicted/57.parquet",
@@ -1019,10 +1019,10 @@
         },
         {
           "path": "registries/aspredicted/5p.parquet",
-          "records": 63,
-          "bytes": 120210,
-          "sha256": "8d95f91bce0ba0e82ff813fcfebba1e3dd182ec48e6609ea14e3f00a856c1ad4",
-          "data_hash": "fa548584b61f91b9"
+          "records": 64,
+          "bytes": 122078,
+          "sha256": "a7ae2c186f29406512e8fe21eb0a10f29369699cef2961521933939d7ccca40e",
+          "data_hash": "5b1fee596a159a62"
         },
         {
           "path": "registries/aspredicted/5q.parquet",
@@ -1964,10 +1964,10 @@
         },
         {
           "path": "registries/aspredicted/9w.parquet",
-          "records": 82,
-          "bytes": 133661,
-          "sha256": "9065b1fc75a3ecec2239e9e06f8ffb630034c411d94708cbcfe768353677caa5",
-          "data_hash": "6b98b4d84f90ba28"
+          "records": 83,
+          "bytes": 135055,
+          "sha256": "4ebc4e04f1f90eb00707e29510e42cf46cd8569a6f70cd9db1268ee676e2d12d",
+          "data_hash": "10548f1e57c8d272"
         },
         {
           "path": "registries/aspredicted/9x.parquet",
@@ -2706,10 +2706,10 @@
         },
         {
           "path": "registries/aspredicted/d8.parquet",
-          "records": 75,
-          "bytes": 127840,
-          "sha256": "4def4a5cf1256d87ae53b6a70c71f32c67016a9ddd3d0fe2bc4d00d312cbbdfc",
-          "data_hash": "db5247b21a5950a3"
+          "records": 76,
+          "bytes": 131192,
+          "sha256": "87be143de37e2c4f9bd78c89b97cd1ca2e171349348b897a102e16c74ffea477",
+          "data_hash": "f176f28b16e40c9a"
         },
         {
           "path": "registries/aspredicted/d9.parquet",
@@ -6892,10 +6892,10 @@
         },
         {
           "path": "registries/aspredicted/xw.parquet",
-          "records": 71,
-          "bytes": 127946,
-          "sha256": "352575d643e6c114c229f2497f828bcd4ca405a90d8253f34891dcada2bc2c58",
-          "data_hash": "8bf761c48b2e3e4b"
+          "records": 72,
+          "bytes": 128204,
+          "sha256": "66cfbf167fb86f9a37ca00a1ba8ceb73cb4ef9543d37b61b0f35a372c7177362",
+          "data_hash": "d73ac56a4d057c89"
         },
         {
           "path": "registries/aspredicted/xx.parquet",
@@ -7172,10 +7172,10 @@
         },
         {
           "path": "registries/aspredicted/z6.parquet",
-          "records": 75,
-          "bytes": 115793,
-          "sha256": "63ad0ad05dd549f754b55004b1344a5794542730d7aaff1cafbe380fb4f5f109",
-          "data_hash": "7a5919878155f606"
+          "records": 76,
+          "bytes": 118431,
+          "sha256": "e7044a68bcd2f8a6eabee7d6304434609e29a40320175d5af2e9fc8fb5e22285",
+          "data_hash": "db859772b6ceaafc"
         },
         {
           "path": "registries/aspredicted/z7.parquet",
