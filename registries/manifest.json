@@ -1,7 +1,7 @@
 {
   "topic": "registries",
   "layout_version": 1,
-  "generated": "2026-12-25T11:33:14Z",
+  "generated": "2026-12-25T19:14:54Z",
   "lookup": "A record of registry R with number N (in the form of metacheck's registration_ids()) is in registries/R/<the first prefix_length characters of N, with characters other than letters, digits and '-' as '_'>.parquet, in the row whose id is N. A number N of registry K given as another registry's secondary id is in registries/crosswalk/K.parquet (key = N). A registry whose entry has `changes` (such as ctgov) is updated between full downloads by adding files: look N up first in the file of changes$index (registries/R/changes/index.parquet, columns id and path); when N is there, its current record is in the file at path.",
   "common_columns": ["id", "registry", "source", "url", "title", "date_registered", "date_start", "registered_prospectively", "days_registered_after_start", "sample_size", "sample_size_text", "primary_outcomes", "secondary_outcomes", "conditions", "interventions", "study_type", "status", "sponsor", "countries", "secondary_ids", "date_last_update", "snapshot_date"],
   "registries": {
@@ -25913,7 +25913,7 @@
           "terms": "Collected and shared with CRD's agreement (December 2026), as a backup that also reduces the load on PROSPERO; credit PROSPERO (Centre for Reviews and Dissemination, University of York)"
         }
       ],
-      "snapshot_date": "2026-12-24",
+      "snapshot_date": "2026-12-25",
       "records": 534396,
       "prefix_length": 11,
       "files": [
