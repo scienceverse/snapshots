@@ -1,7 +1,7 @@
 {
   "topic": "registries",
   "layout_version": 1,
-  "generated": "2026-12-24T19:10:48Z",
+  "generated": "2026-12-25T11:33:14Z",
   "lookup": "A record of registry R with number N (in the form of metacheck's registration_ids()) is in registries/R/<the first prefix_length characters of N, with characters other than letters, digits and '-' as '_'>.parquet, in the row whose id is N. A number N of registry K given as another registry's secondary id is in registries/crosswalk/K.parquet (key = N). A registry whose entry has `changes` (such as ctgov) is updated between full downloads by adding files: look N up first in the file of changes$index (registries/R/changes/index.parquet, columns id and path); when N is there, its current record is in the file at path.",
   "common_columns": ["id", "registry", "source", "url", "title", "date_registered", "date_start", "registered_prospectively", "days_registered_after_start", "sample_size", "sample_size_text", "primary_outcomes", "secondary_outcomes", "conditions", "interventions", "study_type", "status", "sponsor", "countries", "secondary_ids", "date_last_update", "snapshot_date"],
   "registries": {
@@ -187,8 +187,8 @@
           "terms": "AsPredicted Terms of Use (https://aspredicted.org/terms@): authors are told that every preregistration they make a shareable PDF of will eventually be findable by a web search (item 5), and public preregistrations are archived permanently in the Internet Archive (item 8); preregistrations remain their authors' own"
         }
       ],
-      "snapshot_date": "2026-12-24",
-      "records": 60593,
+      "snapshot_date": "2026-12-25",
+      "records": 60594,
       "prefix_length": 2,
       "files": [
         {
@@ -2370,10 +2370,10 @@
         },
         {
           "path": "registries/aspredicted/bq.parquet",
-          "records": 71,
-          "bytes": 138996,
-          "sha256": "e9d8e5402108c9a1f59b5969ada2e222e3e7cc5643d99144b360bcf6f963b3d4",
-          "data_hash": "99416a50a23db5e8"
+          "records": 72,
+          "bytes": 138339,
+          "sha256": "42c9851eb76d8fa2adbb3d6f4334147aec6268ccc1ebeeb682277e5652e2a873",
+          "data_hash": "e038f30dbc2b0963"
         },
         {
           "path": "registries/aspredicted/br.parquet",
