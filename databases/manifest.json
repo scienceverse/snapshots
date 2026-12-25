@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "databases": {
     "flora": {
       "title": "FORRT Library of Reproduction and Replication Attempts (FLoRA)",
@@ -11,7 +11,7 @@
       "licence": "cc-by-4.0",
       "records_source": 3118,
       "sha256_source": "ee51a53dd1b6240313cbd51f87c8909c8097d6630daa45712ad57857b382e8c0",
-      "summarised_by": "0.6.1.24",
+      "summarised_by": "0.6.1.32",
       "records": 3086,
       "columns": ["doi_o", "apa_ref_o", "doi_r", "apa_ref_r", "url_r", "title_r", "alt_identifier_r", "outcome", "outcome_quote", "type"],
       "files": [
@@ -22,62 +22,62 @@
           "md5": "17b5a90b958ebcfbf45bfc8517e12096"
         }
       ],
-      "checked_at": "2026-12-24T05:01:21Z"
+      "checked_at": "2026-12-25T05:01:22Z"
     },
     "retractionwatch": {
       "title": "Retraction Watch database (Crossref)",
-      "source": "https://gitlab.com/crossref/retraction-watch-data/-/blob/067a3c4832d22af35b7700c5eea60499e6df102d/retraction_watch.csv",
-      "version": "2026-12-23",
-      "prepared_at": "2026-12-23T23:00:11.000+00:00",
-      "commit": "067a3c4832d22af35b7700c5eea60499e6df102d",
-      "records_source": 74926,
-      "sha256_source": "24701a3c4db51a9d4c60b482af56f90f5bb24da1f2b123a5f66371f8ccdf19ed",
-      "summarised_by": "0.6.1.24",
-      "records": 65865,
+      "source": "https://gitlab.com/crossref/retraction-watch-data/-/blob/fd02de51641b7a45082217e496bbc7122b53c9c9/retraction_watch.csv",
+      "version": "2026-12-24",
+      "prepared_at": "2026-12-24T23:00:10.000+00:00",
+      "commit": "fd02de51641b7a45082217e496bbc7122b53c9c9",
+      "records_source": 74980,
+      "sha256_source": "5c84931f842b092594bd87b3125cc96f8df8bb2be53ce82d02340b53cc62bdd5",
+      "summarised_by": "0.6.1.32",
+      "records": 65919,
       "columns": ["doi", "retractionwatch", "retraction_date"],
       "files": [
         {
           "path": "databases/retractionwatch/retractionwatch.csv",
-          "bytes": 3196026,
-          "sha256": "f1fad813e9112b928e92d7342275c628eba209a78c9c978553a06db1cfe23732",
-          "md5": "44cafab3cbf057b4b42a242d0adfc37c"
+          "bytes": 3198724,
+          "sha256": "b7aa0a442758e5248ab63b91f70ace320ccc0a871d51c092deacfa6d2d01bd14",
+          "md5": "24a73eb962800596351fac9b0b708e40"
         }
       ],
-      "checked_at": "2026-12-24T05:01:37Z"
+      "checked_at": "2026-12-25T05:01:37Z"
     },
     "journals": {
       "title": "Journal names from Wikidata (for metacheck's ref_accuracy)",
       "source": "https://qlever.dev/wikidata (Wikidata, items with an ISSN)",
-      "version": "2026-12-24",
-      "prepared_at": "2026-12-24T05:05:15Z",
+      "version": "2026-12-25",
+      "prepared_at": "2026-12-25T05:02:55Z",
       "licence": "cc0-1.0",
-      "sha256_source": "b32faf4d2500cb76b9fbaa59a656479cd517d6882a31d9aa7fb37544c4aa3801",
-      "summarised_by": "0.6.1.24",
-      "records": 54651,
-      "journal_names": 15072,
-      "links": 7022,
+      "sha256_source": "33290e005c82438e16abc6cfcd54f5a0db7e5b33b4f8c945c07f66c120172608",
+      "summarised_by": "0.6.1.32",
+      "records": 54669,
+      "journal_names": 15073,
+      "links": 7024,
       "columns": ["title", "item", "name", "from", "to"],
       "files": [
         {
           "path": "databases/journals/journal_names.csv",
-          "bytes": 562289,
-          "sha256": "9f9546398921f542638a4dd2a7f6628811df98fd0132ce294fd6f7decb1fe9d6",
-          "md5": "3c2057afe2dc0e067cfc96b22687d5a0"
+          "bytes": 562315,
+          "sha256": "fe5786c5cf4e39927adc65cd4b5d04e538467ece2eeca8ce6295c7514b08140b",
+          "md5": "d2e183746987ad5ac1c7d22ce42cf940"
         },
         {
           "path": "databases/journals/journal_successions.csv",
-          "bytes": 2398595,
-          "sha256": "19c21f5b7a7e10476221ce56818a6d8341c4295e5ae3b77e70e7709ccdcd48f9",
-          "md5": "9d9b2691be69096a43f1ae27dd4ec720"
+          "bytes": 2399648,
+          "sha256": "27024ce8592b42260f92ec1f4101886244ffca0c81fe67fe1b6a50380d78c83b",
+          "md5": "8d890531e10d1a60cf378a1ba73c393f"
         },
         {
           "path": "databases/journals/journal_links.csv",
-          "bytes": 141086,
-          "sha256": "1051791a8e5b07f19ac15ebdef2d819805cb6518e868bd55bad9695e5377c980",
-          "md5": "6ae351e673acb7572278c12bf24d8498"
+          "bytes": 141126,
+          "sha256": "057c56cd2be6d9a9bf7228d98d95bdae858c8f11914efca766ae38be86cfc5e3",
+          "md5": "4700c2041e1875a5af0674607970cc58"
         }
       ],
-      "checked_at": "2026-12-24T05:05:15Z"
+      "checked_at": "2026-12-25T05:02:55Z"
     },
     "pps": {
       "title": "Problematic Paper Screener: fingerprint lists",
@@ -135,7 +135,7 @@
           "md5": "f7f1974da8abd2d7e2aef3ecdf0cdd83"
         }
       ],
-      "checked_at": "2026-12-24T05:05:50Z"
+      "checked_at": "2026-12-25T05:03:28Z"
     }
   }
 }
