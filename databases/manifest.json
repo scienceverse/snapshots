@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "databases": {
     "flora": {
       "title": "FORRT Library of Reproduction and Replication Attempts (FLoRA)",
@@ -11,7 +11,7 @@
       "licence": "cc-by-4.0",
       "records_source": 3118,
       "sha256_source": "ee51a53dd1b6240313cbd51f87c8909c8097d6630daa45712ad57857b382e8c0",
-      "summarised_by": "0.6.1.32",
+      "summarised_by": "0.6.2.2",
       "records": 3086,
       "columns": ["doi_o", "apa_ref_o", "doi_r", "apa_ref_r", "url_r", "title_r", "alt_identifier_r", "outcome", "outcome_quote", "type"],
       "files": [
@@ -22,7 +22,7 @@
           "md5": "17b5a90b958ebcfbf45bfc8517e12096"
         }
       ],
-      "checked_at": "2026-12-25T05:01:22Z"
+      "checked_at": "2026-12-26T09:24:42Z"
     },
     "retractionwatch": {
       "title": "Retraction Watch database (Crossref)",
@@ -32,7 +32,7 @@
       "commit": "fd02de51641b7a45082217e496bbc7122b53c9c9",
       "records_source": 74980,
       "sha256_source": "5c84931f842b092594bd87b3125cc96f8df8bb2be53ce82d02340b53cc62bdd5",
-      "summarised_by": "0.6.1.32",
+      "summarised_by": "0.6.2.2",
       "records": 65919,
       "columns": ["doi", "retractionwatch", "retraction_date"],
       "files": [
@@ -43,7 +43,7 @@
           "md5": "24a73eb962800596351fac9b0b708e40"
         }
       ],
-      "checked_at": "2026-12-25T05:01:37Z"
+      "checked_at": "2026-12-26T09:24:55Z"
     },
     "journals": {
       "title": "Journal names from Wikidata (for metacheck's ref_accuracy)",
@@ -56,7 +56,13 @@
       "records": 54669,
       "journal_names": 15073,
       "links": 7024,
-      "columns": ["title", "item", "name", "from", "to"],
+      "columns": [
+        "title",
+        "item",
+        "name",
+        "from",
+        "to"
+      ],
       "files": [
         {
           "path": "databases/journals/journal_names.csv",
@@ -135,7 +141,7 @@
           "md5": "f7f1974da8abd2d7e2aef3ecdf0cdd83"
         }
       ],
-      "checked_at": "2026-12-25T05:03:28Z"
+      "checked_at": "2026-12-26T09:36:20Z"
     }
   }
 }
