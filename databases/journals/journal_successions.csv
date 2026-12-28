@@ -595,9 +595,9 @@ Q540072,wiwo
 Q545531,Heti Vilaggazdasag
 Q545531,Heti Világgazdaság
 Q546003,Association Medical Journal
-Q546003,BMJ
 Q546003,British medical journal
 Q546003,Provincial Medical and Surgical Journal
+Q546003,The BMJ
 Q546262,Sciences & Avenir
 Q546262,Sciences et Avenir
 Q550234,Hungarian Medical Journal
@@ -1232,6 +1232,8 @@ Q1170076,Harper's Magazine
 Q1170076,Harper's Monthy Magazine
 Q1179895,De Gelderlander
 Q1179895,Uitgeversmaatschappij De Gelderlander BV
+Q1179914,de Amsterdammer
+Q1179914,de Groene Amsterdammer
 Q1180344,Dagblad De Telegraaf
 Q1180344,De Telegraaf
 Q1180344,N.V. Dagblad De Telegraaf
@@ -2181,7 +2183,7 @@ Q2211319,Saeculum
 Q2211319,Sæculum
 Q2215405,Journal of mobile information systems
 Q2215405,Mobile Information Systems
-Q2218162,"Bijdragen tot de Taal-, Land- en Volkenkunde"
+Q2218162,"Bijdragen tot de taal-, land- en volkenkunde van Nederlandsch-Indië"
 Q2218162,Journal of the Humanities and Social Sciences of Southeast Asia and Oceania
 Q2221048,A E S
 Q2221048,Journal of the Audio Engineering Society
@@ -2767,8 +2769,6 @@ Q2928102,Bulletins et mémoires de la société d'anthropologie de Paris
 Q2929921,"Applied catalysis. B, Environmental"
 Q2933091,Agricultures
 Q2933091,Cahiers Agricultures
-Q2933105,Antispeciesist notebooks
-Q2933105,Cahiers antispécistes
 Q2933109,Cahiers d'Outre-Mer
 Q2933109,Les Cahiers d'Outre-Mer
 Q2933109,Suds
@@ -5263,6 +5263,7 @@ Q5732629,Bot. Mater. Gerb. Glavn. Bot. Sada R.S.F.S.R
 Q5732629,Botanicheskie Materialy Gerbariya Glavnogo Botanicheskogo Sada RSFSR
 Q5732642,"Bot. Jahrb. Syst., Pflanzengesch. Pflanzengeogr."
 Q5732642,"Botanische Jahrbücher für Systematik, Pflanzengeschichte und Pflanzengeographie"
+Q5732644,Botanische Zeitung. 2. Abteilung
 Q5732649,Bot. Zeitung
 Q5732649,Botanische Zeitung. Erste Abteilung
 Q5732652,Botanisches Centralblatt
@@ -14034,6 +14035,7 @@ Q16597009,Rivista Italiana di Onomastica
 Q16610268,ISSN 1157-0679
 Q16610268,"Mémoires de l’Académie Royale des Sciences, Belles-Lettres et Arts de Lyon. Section des sciences"
 Q16610433,Möller's Deutsche Gärtner-Zeitung
+Q16610433,Möller's Deutsche Gärtnerzeitung
 Q16610433,Möllers Deutsche Gärtner-Zeitung.
 Q16612337,Norwegian Journal of Botany
 Q16612420,Museo Nacional de Historia Natural noticiario mensual | MNHN noticiario mensual | Noticiaro mensual del Museo Nacional de Historia Natural
@@ -33520,7 +33522,7 @@ Q51382368,Ber. Naturforsch. Ges. Freib. i. Br
 Q51382368,Berichte der naturforschenden Gesellschaft zu Freiburg im Breisgau
 Q51382868,Diversités Entomologiques
 Q51382868,ISSN 2260-0698
-Q51384366,Papéis avulsos do Departamento de Zoologia
+Q51384366,Papéis Avulsos do Departamento de Zoologia
 Q51386571,Abhandlungen zur Geologischen Specialkarte von Elsass-Lothringen
 Q51386571,ISSN 1256-4338
 Q51386593,"Centralblatt für Mineralogie, Geologie und Palaeontologie"
@@ -53005,8 +53007,6 @@ Q132445765,Korea Trade Review
 Q132479442,Zentralblatt für Herz- und Gefässkrankheiten
 Q132528818,Journal of Pakistan Archaeology
 Q132528818,Pakistan Archaeology
-Q132529963,CIRIS
-Q132529963,Center for International Relations and International Security
 Q132560710,ISSN 1561-0799
 Q132560710,Meganeura (Strasbourg)
 Q132661313,IJPDD
@@ -54629,7 +54629,9 @@ Q142565144,Current Pharmaceutical Letters and Reviews (CPLR)
 Q142619894,JACF
 Q142619894,Journal of Advanced Chemical Frontiers (JACF)
 Q142641079,AMSE Journal
-Q142641079,Advances in Marine Systems Engineering
+Q142641079,Advances in Marine Systems Engineering (ISSN 3150-468X)
+Q142646612,MENTOR Journal
+Q142646612,"MENTOR, Revista de Investigación Educativa y Deportiva"
 Q142653002,BLJ
 Q142653002,Burnished Law Journal
 Q142753558,IJMSABC
@@ -54668,3 +54670,9 @@ Q142955279,IJARMRT
 Q142955279,International Journal of Agricultural Research and Multidisciplinary Research Trends Journal
 Q142985082,IJOMBAR
 Q142985082,International Journal of Multidisciplinary Basic and Advanced Research
+Q143053796,CLR
+Q143053796,Clemson Law Review
+Q143110357,JBSS
+Q143110357,Journal of Biomedical & Space Sciences
+Q143137223,Kokuritsu kōen
+Q143137223,National parks
