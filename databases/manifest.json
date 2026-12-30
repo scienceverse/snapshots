@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "databases": {
     "flora": {
       "title": "FORRT Library of Reproduction and Replication Attempts (FLoRA)",
@@ -11,7 +11,7 @@
       "licence": "cc-by-4.0",
       "records_source": 3118,
       "sha256_source": "2b546ac11a39089f6fc96c825243649b06f62e19f4f8ecad8b23e9a5dba51d6b",
-      "summarised_by": "0.6.2.10",
+      "summarised_by": "0.6.2.20",
       "records": 3086,
       "columns": ["doi_o", "apa_ref_o", "doi_r", "apa_ref_r", "url_r", "title_r", "alt_identifier_r", "outcome", "outcome_quote", "type"],
       "files": [
@@ -22,38 +22,38 @@
           "md5": "9cf052733e953c642dadfb92934a0fa4"
         }
       ],
-      "checked_at": "2026-12-29T05:01:29Z"
+      "checked_at": "2026-12-30T05:01:25Z"
     },
     "retractionwatch": {
       "title": "Retraction Watch database (Crossref)",
-      "source": "https://gitlab.com/crossref/retraction-watch-data/-/blob/8dba7893f97ff393b4920bb56395bc2cc54d3306/retraction_watch.csv",
-      "version": "2026-12-28",
-      "prepared_at": "2026-12-28T23:00:10.000+00:00",
-      "commit": "8dba7893f97ff393b4920bb56395bc2cc54d3306",
-      "records_source": 75022,
-      "sha256_source": "af6c0d02c4ad8cc617ed6445fb385183505ffeba05ca131e8840cfa6aa3bf777",
-      "summarised_by": "0.6.2.10",
-      "records": 65961,
+      "source": "https://gitlab.com/crossref/retraction-watch-data/-/blob/c29e8d8790038536954bad885ab7a6227262c24c/retraction_watch.csv",
+      "version": "2026-12-29",
+      "prepared_at": "2026-12-29T23:00:11.000+00:00",
+      "commit": "c29e8d8790038536954bad885ab7a6227262c24c",
+      "records_source": 75037,
+      "sha256_source": "ee0e2ede128c088fe07fe89652c5f28c4fd4b0135d2a8c52161e3c304c967916",
+      "summarised_by": "0.6.2.20",
+      "records": 65975,
       "columns": ["doi", "retractionwatch", "retraction_date"],
       "files": [
         {
           "path": "databases/retractionwatch/retractionwatch.csv",
-          "bytes": 3200548,
-          "sha256": "b1590ac7a29893ad4721a4f128ab7e68aa4ceb051690f6107a619ac9049915fb",
-          "md5": "4d8e210963e8a6dc6260b94d44266797"
+          "bytes": 3201255,
+          "sha256": "643288eb08f1e2810ff5cdd62d52d85601521cb144164660a2d1732f921d7ba8",
+          "md5": "2f98b2110e4a52942bec2b40be6c24b7"
         }
       ],
-      "checked_at": "2026-12-29T05:01:42Z"
+      "checked_at": "2026-12-30T05:01:39Z"
     },
     "journals": {
       "title": "Journal names from Wikidata (for metacheck's ref_accuracy)",
       "source": "https://qlever.dev/wikidata (Wikidata, items with an ISSN)",
-      "version": "2026-12-29",
-      "prepared_at": "2026-12-29T05:04:48Z",
+      "version": "2026-12-30",
+      "prepared_at": "2026-12-30T05:03:30Z",
       "licence": "cc0-1.0",
-      "sha256_source": "53b562c3804b1b4ba99876fa3175ebcdc238561878fcb916c86d22e4f9aa8a7b",
-      "summarised_by": "0.6.2.10",
-      "records": 54685,
+      "sha256_source": "7d4aee3a1df467d67ab3839bc1979c4414811d7cc13d4445dd5e34251e7744b2",
+      "summarised_by": "0.6.2.20",
+      "records": 54684,
       "journal_names": 15075,
       "links": 7028,
       "columns": ["title", "item", "name", "from", "to"],
@@ -66,9 +66,9 @@
         },
         {
           "path": "databases/journals/journal_successions.csv",
-          "bytes": 2400212,
-          "sha256": "df0c9c3fa4edb89380f320f4dd21587afd966f02cb665b00dcb32281539099b0",
-          "md5": "4795f560f8e4e5994ff1bb2a46f2263a"
+          "bytes": 2400172,
+          "sha256": "876283fece5fa23c6b29678eb7ccb52f2d51e5ce582f28b663f243267cb209fc",
+          "md5": "e8aab610f2ffb63016f9867eaa0a83bc"
         },
         {
           "path": "databases/journals/journal_links.csv",
@@ -77,7 +77,7 @@
           "md5": "75b291ef4ec3cd1053587f17abadd273"
         }
       ],
-      "checked_at": "2026-12-29T05:04:48Z"
+      "checked_at": "2026-12-30T05:03:30Z"
     },
     "pps": {
       "title": "Problematic Paper Screener: fingerprint lists",
@@ -135,7 +135,7 @@
           "md5": "f7f1974da8abd2d7e2aef3ecdf0cdd83"
         }
       ],
-      "checked_at": "2026-12-29T05:05:23Z"
+      "checked_at": "2026-12-30T05:04:06Z"
     }
   }
 }
