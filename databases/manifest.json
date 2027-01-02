@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "databases": {
     "flora": {
       "title": "FORRT Library of Reproduction and Replication Attempts (FLoRA)",
@@ -13,7 +13,18 @@
       "sha256_source": "2b546ac11a39089f6fc96c825243649b06f62e19f4f8ecad8b23e9a5dba51d6b",
       "summarised_by": "0.6.2.30",
       "records": 3086,
-      "columns": ["doi_o", "apa_ref_o", "doi_r", "apa_ref_r", "url_r", "title_r", "alt_identifier_r", "outcome", "outcome_quote", "type"],
+      "columns": [
+        "doi_o",
+        "apa_ref_o",
+        "doi_r",
+        "apa_ref_r",
+        "url_r",
+        "title_r",
+        "alt_identifier_r",
+        "outcome",
+        "outcome_quote",
+        "type"
+      ],
       "files": [
         {
           "path": "databases/flora/flora.csv",
@@ -22,7 +33,7 @@
           "md5": "9cf052733e953c642dadfb92934a0fa4"
         }
       ],
-      "checked_at": "2027-01-01T05:01:24Z"
+      "checked_at": "2027-01-02T09:29:26Z"
     },
     "retractionwatch": {
       "title": "Retraction Watch database (Crossref)",
@@ -34,7 +45,11 @@
       "sha256_source": "35f28c91773431a1787664665229941ca1836b477a7dc513b072de4c3f976626",
       "summarised_by": "0.6.2.30",
       "records": 66074,
-      "columns": ["doi", "retractionwatch", "retraction_date"],
+      "columns": [
+        "doi",
+        "retractionwatch",
+        "retraction_date"
+      ],
       "files": [
         {
           "path": "databases/retractionwatch/retractionwatch.csv",
@@ -43,17 +58,17 @@
           "md5": "ace38d78a7886e334e06b841d8bff6e5"
         }
       ],
-      "checked_at": "2027-01-01T05:01:39Z"
+      "checked_at": "2027-01-02T09:29:32Z"
     },
     "journals": {
       "title": "Journal names from Wikidata (for metacheck's ref_accuracy)",
       "source": "https://qlever.dev/wikidata (Wikidata, items with an ISSN)",
-      "version": "2027-01-01",
-      "prepared_at": "2027-01-01T05:03:02Z",
+      "version": "2027-01-02",
+      "prepared_at": "2027-01-02T09:30:50Z",
       "licence": "cc0-1.0",
-      "sha256_source": "a01e51000c0095880fefe4cfba3ead33dd22d931109fa8687b96a3ef2edffbd2",
+      "sha256_source": "61fc744796c5d7b1fa81e517a3d07a9e5ae3e635cdd2d87c1192843f6e5cca3d",
       "summarised_by": "0.6.2.30",
-      "records": 54707,
+      "records": 54702,
       "journal_names": 15078,
       "links": 7028,
       "columns": ["title", "item", "name", "from", "to"],
@@ -66,18 +81,18 @@
         },
         {
           "path": "databases/journals/journal_successions.csv",
-          "bytes": 2401083,
-          "sha256": "f20c9fc26fc0b6b20f6818b2b1e8d7c28fc96ec36bb62617befb2a1b433e33d0",
-          "md5": "8a284155e2c52dbb8d6ab8af26aea879"
+          "bytes": 2400971,
+          "sha256": "695b0af89450e87ae0ba5a915e3ef975c7433ecb1ce3a61d24d59dba6892d31f",
+          "md5": "d1810cef0e45a94222080bff12838570"
         },
         {
           "path": "databases/journals/journal_links.csv",
-          "bytes": 141204,
-          "sha256": "6bd7f21a524d0d91a78cebfed52c3fd1dfa558470c84140fc89dd70f784bb3f1",
-          "md5": "75b291ef4ec3cd1053587f17abadd273"
+          "bytes": 141200,
+          "sha256": "5834c24bd53a692a11fd436fd67ea825dfec2461df38d3d75566e423a858b6ad",
+          "md5": "f7ce1b50afe7d7c0480845fbcd464dc3"
         }
       ],
-      "checked_at": "2027-01-01T05:03:02Z"
+      "checked_at": "2027-01-02T09:30:50Z"
     },
     "pps": {
       "title": "Problematic Paper Screener: fingerprint lists",
@@ -135,7 +150,7 @@
           "md5": "f7f1974da8abd2d7e2aef3ecdf0cdd83"
         }
       ],
-      "checked_at": "2027-01-01T05:03:36Z"
+      "checked_at": "2027-01-02T09:31:24Z"
     }
   }
 }
