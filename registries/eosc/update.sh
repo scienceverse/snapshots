@@ -245,11 +245,13 @@ step "files" Rscript "$CODE/registries/publish.R"
 step "check of the files" Rscript "$CHECKS" "$SOURCE" files
 SUMMARY="$(cat "$DATA/summary_$SOURCE.txt" 2>/dev/null)"
 
-# 3. upload: private first, then public; GitHub, then the EOSC
+# 3. upload: GitHub, then the EOSC; private first, then public. Both GitHub
+# uploads come first, so that the public copy metacheck reads does not wait for
+# the EOSC when that refuses our keys
 step "private files to GitHub" commit_in_parts "$PRIVATE" main "Private part: $SOURCE update of $DAY"
-step "private files to the EOSC" eosc_retry to_eosc "$PRIVATE/registries_private" "$REMOTE_PRIVATE/registries_private"
 step "public files to GitHub" commit_in_parts "$PUBLIC" data "Data: $SOURCE update of $DAY ($SUMMARY)"
 COMMIT="$(git -C "$PUBLIC" rev-parse HEAD)"
+step "private files to the EOSC" eosc_retry to_eosc "$PRIVATE/registries_private" "$REMOTE_PRIVATE/registries_private"
 step "public files to the EOSC" eosc_retry to_eosc "$PUBLIC/registries" "$REMOTE/registries"
 
 # 4. both public addresses give the new records (GitHub by commit, which is not cached)
