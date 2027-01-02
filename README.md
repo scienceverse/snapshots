@@ -242,7 +242,7 @@ checksum of every file.
 
 `databases/publish.R` fetches four databases every day. For each it first
 asks whether the source has a new version, and downloads and rebuilds only
-when it has, or when the metacheck version that summarises it changed. A
+when it has, or when the metacheck code that summarises it changed. A
 database whose source fails keeps its last copy; the others go on. The
 update counts as failed only when all four fail.
 
@@ -260,6 +260,8 @@ it), `commit` (the source's commit, where it has one), `releases` (FLoRA's
 archived versions), `licence`, `records_source` (rows in the source),
 `sha256_source` (the source file's checksum, used to tell whether it
 changed), `summarised_by` (the metacheck version that made the summary),
+`sha256_code` (FLoRA and Retraction Watch: a checksum of the code that
+made the summary, used to tell whether that changed),
 `records` (rows stored), `columns`, `files` (each with `path`, `bytes`,
 `sha256` and `md5`), and `checked_at`, the time the daily update last found
 the database current. A database whose source did not change for weeks

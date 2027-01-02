@@ -97,13 +97,36 @@ metacheck_ns <- function() {
   mc_loaded
 }
 
+# A checksum of the code that makes a summary: the metacheck function `name`
+# and every metacheck function it uses, directly or through another. A summary
+# is made again when this changes, not at every new metacheck version.
+code_checksum <- function(name) {
+  ns <- metacheck_ns()$ns
+  todo <- name
+  done <- character(0)
+  while (length(todo)) {
+    f <- get(todo[1], envir = ns, inherits = FALSE)
+    done <- c(done, todo[1])
+    if (is.function(f)) {
+      used <- codetools::findGlobals(f)
+      todo <- c(todo, used[vapply(used, exists, logical(1), envir = ns, inherits = FALSE)])
+    }
+    todo <- setdiff(todo, done)
+  }
+  code <- lapply(sort(done), \(n) {
+    x <- get(n, envir = ns, inherits = FALSE)
+    c(n, if (is.function(x)) deparse(utils::removeSource(x)) else deparse(x))
+  })
+  digest::digest(paste(unlist(code), collapse = "\n"), algo = "sha256", serialize = FALSE)
+}
+
 # FLoRA: the file FORRT prepares every night in its repository
 # (forrtproject/flora-validation, output/flora.csv, with
 # output/flora_release_manifest.json), newer than the versions on Zenodo, which
 # come out about once a month. Stored is metacheck's summary of it
 # (.FLoRA_summarise(): the 10 columns its replication check uses), as plain
 # text, so Git keeps only the rows that change. It is made again when FORRT's
-# file or the summarising metacheck version changed.
+# file or the code that summarises it changed.
 build_flora <- function(before) {
   repo <- "forrtproject/flora-validation"
   # the last commit that changed the file, so the file and its manifest come from the same commit
@@ -114,8 +137,9 @@ build_flora <- function(before) {
   made <- jsonlite::fromJSON(httr2::resp_body_string(get(paste0(raw, "output/flora_release_manifest.json"))))
   version <- substr(made$generated_at, 1, 10)
   mc <- metacheck_ns()
+  code <- code_checksum(".FLoRA_summarise")
   have <- vapply(before$files %||% list(), \(f) f$path, character(1))
-  if (identical(before$sha256_source, made$sha256) && identical(before$summarised_by, mc$version) &&
+  if (identical(before$sha256_source, made$sha256) && identical(before$sha256_code, code) &&
       length(have) && all(file.exists(file.path(out, have)))) {
     log_line("FLoRA of", version, "unchanged")
     return(before)
@@ -147,6 +171,7 @@ build_flora <- function(before) {
        records_source = nrow(x),
        sha256_source = made$sha256,
        summarised_by = mc$version,
+       sha256_code = code,
        records = nrow(s),
        columns = names(s),
        files = list(file_entry("databases/flora/flora.csv")))
@@ -157,7 +182,7 @@ build_flora <- function(before) {
 # metacheck's summary of it (.rw_summarise(): one row per DOI with the natures
 # of its notes and their dates), as plain text. GitLab gives the file's sha256
 # and last commit in the headers of a request for its details, so the file is
-# downloaded only when it changed, or when the summarising metacheck version did.
+# downloaded only when it changed, or when the code that summarises it did.
 build_retractionwatch <- function(before) {
   api <- "https://gitlab.com/api/v4/projects/crossref%2Fretraction-watch-data/repository"
   head <- httr2::request(paste0(api, "/files/retraction_watch.csv?ref=main")) |>
@@ -171,8 +196,9 @@ build_retractionwatch <- function(before) {
   committed <- httr2::resp_body_json(get(paste0(api, "/commits/", commit)))$committed_date
   version <- substr(committed, 1, 10)
   mc <- metacheck_ns()
+  code <- code_checksum(".rw_summarise")
   have <- vapply(before$files %||% list(), \(f) f$path, character(1))
-  if (identical(before$sha256_source, sha256) && identical(before$summarised_by, mc$version) &&
+  if (identical(before$sha256_source, sha256) && identical(before$sha256_code, code) &&
       length(have) && all(file.exists(file.path(out, have)))) {
     log_line("Retraction Watch of", version, "unchanged")
     return(before)
@@ -200,6 +226,7 @@ build_retractionwatch <- function(before) {
        records_source = nrow(x),
        sha256_source = sha256,
        summarised_by = mc$version,
+       sha256_code = code,
        records = nrow(s),
        columns = names(s),
        files = list(file_entry("databases/retractionwatch/retractionwatch.csv")))
@@ -227,8 +254,7 @@ build_journals <- function(before) {
   sha <- digest::digest(paste(vapply(file.path(tmp, files), digest::digest, "", file = TRUE, algo = "sha256"),
                               collapse = " "), algo = "sha256", serialize = FALSE)
   have <- vapply(before$files %||% list(), \(f) f$path, character(1))
-  if (identical(before$sha256_source, sha) && identical(before$summarised_by, mc$version) &&
-      length(have) && all(file.exists(file.path(out, have)))) {
+  if (identical(before$sha256_source, sha) && length(have) && all(file.exists(file.path(out, have)))) {
     log_line("Journal names of", before$version, "unchanged")
     return(before)
   }
