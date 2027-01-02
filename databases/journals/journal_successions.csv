@@ -630,8 +630,6 @@ Q567743,Stockholms-Tidningen
 Q567743,Stockholmstidningen
 Q569194,Planete
 Q569194,Planète
-Q575088,GT
-Q575088,Gay Times
 Q575741,Mercury News
 Q575741,San Jose Mercury-news
 Q575741,San Jose News
@@ -3636,7 +3634,6 @@ Q3638881,Nematology
 Q3639151,BH&G
 Q3639151,Better Homes and Gardens
 Q3666464,Zoologica Scripta: An International Journal of Systematic Zoology
-Q3666476,Zoological Science
 Q3666497,Zoologischen Anzeiger
 Q3666497,Zoologischer Anzeiger
 Q3667080,Chemia Analityczna
@@ -3833,6 +3830,8 @@ Q4051483,Netherlands Journal of Entomology
 Q4051483,Tijdschr. entomol.
 Q4051483,Tijdschrift voor entomologie
 Q4051483,TvE
+Q4052783,Volucella - Die Schwebfliegen-Zeitschrift
+Q4052783,Volucella : (Malsch)
 Q4053610,"Zoomorphology: Evolutionary, Comparative and Functional Morphology"
 Q4053632,SP
 Q4053632,Soyuz Pisateley
@@ -5307,8 +5306,6 @@ Q5735491,ISSN 0366-3388
 Q5735493,Bulletin de la Societe Philomatique de Paris
 Q5735493,Bulletin de la Société Philomatique de Paris
 Q5735493,ISSN 0366-3515
-Q5735500,Bull. Soc. hist. nat. Toulouse
-Q5735500,Bulletin de la Société d'Histoire Naturelle de Toulouse
 Q5735505,Bull. Acad. Int. Géogr. Bot.
 Q5735505,Bulletin de l'Académie Internationale de Géographie Botanique
 Q5735509,Bull. Sci. Soc. Philom. Paris
@@ -7152,6 +7149,7 @@ Q7762113,Salinas Californian
 Q7762258,New Mexican
 Q7762258,Santa Fe New Mexican capital examiner
 Q7762258,sfnm.co
+Q7762584,The Scientific Monthly
 Q7762585,TSWJ
 Q7762585,The Scientific World Journal
 Q7762585,TheScientificWorldjournal
@@ -14773,7 +14771,6 @@ Q21385011,Annales du Musee Royal du Congo Belge. C. Zoologie
 Q21385019,Annatationes zoologicae Japonensis
 Q21385019,Annot. zool. jpn.
 Q21385019,Annotationes Zoologicae Japonenses
-Q21385019,Nihon dōbutsugaku ihō
 Q21385022,ISSN 0774-2819
 Q21385022,Lambillionea: Revue internationale d'entomologie
 Q21385027,Ann. Soc. ent. Belg.
@@ -15700,8 +15697,6 @@ Q21386339,Herpetofuana
 Q21386340,Freiberger Forschungshefte Reihe C
 Q21386340,Freiberger Forschungshefte. C
 Q21386340,ISSN 0071-9404
-Q21386344,Entomography: An annual review for biosystematics
-Q21386344,ISSN 0734-9874
 Q21386349,ISSN 0735-6250
 Q21386350,Lepidological Journal
 Q21386350,Lepidopterological journal
@@ -24488,8 +24483,6 @@ Q27721043,Zhongguo weishengtaixue zazhi
 Q27721044,S D Med
 Q27721044,South Dakota journal of medicine
 Q27721044,South Dakota medicine : the journal of the South Dakota State Medical Association
-Q27721048,Volucella - Die Schwebfliegen-Zeitschrift
-Q27721048,Volucella : (Malsch)
 Q27721049,PIAS
 Q27721049,Proceedings of the Indiana Academy of Science
 Q27721050,Suom Tiedeakat Toim A5 Medica Anthropol
@@ -34035,6 +34028,7 @@ Q51517007,Peace Ctry. cattle newsl.
 Q51519007,Plant World
 Q51520043,Pomona College Journal of Entomology
 Q51520047,Pomona journal of entomology
+Q51520174,Popular science monthly
 Q51522238,Proc. South. For. Tree Improv. Conf.
 Q51522238,Proceedings - Southern Forest Tree Improvement Conference
 Q51522254,ISSN 0525-5252
@@ -36708,6 +36702,7 @@ Q91819601,The Palimpsest
 Q91983004,Ao hou
 Q91983004,Te Ao Hou
 Q91983004,The New World
+Q91983257,The American Legion Monthly
 Q91983257,The American Legion Weekly
 Q91983257,The American Legion magazine
 Q92031616,Archives de Botanique. Bulletin mensuel
@@ -54572,8 +54567,6 @@ Q142317999,Dedikasi Mandiri Nusantara
 Q142319206,IJPSR
 Q142319206,International Journal of Primary and Secondary Research
 Q142325553,Architektura
-Q142326242,AMRS
-Q142326242,Arab Magazine for Research and Studies
 Q142339294,Listy chemické
 Q142341021,Atti Ist. Bot. Univ. Pavia
 Q142341021,Atti dell'Istituto Botanico dell'Università di Pavia
@@ -54643,6 +54636,8 @@ Q142619894,JACF
 Q142619894,Journal of Advanced Chemical Frontiers (JACF)
 Q142641079,AMSE Journal
 Q142641079,Advances in Marine Systems Engineering (ISSN 3150-468X)
+Q142643986,Researcher Journal of Legal Sciences
+Q142643986,"peer-reviewed open-access law journal of the University of Fallujah, Iraq"
 Q142646612,MENTOR Journal
 Q142646612,"MENTOR, Revista de Investigación Educativa y Deportiva"
 Q142653002,BLJ
