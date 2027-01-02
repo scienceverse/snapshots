@@ -226,7 +226,7 @@ own columns. A source's other columns follow.
 | `registered_prospectively` | true/false | whether `date_registered` is on or before `date_start`; empty when the start date is a month only and registration fell in that month, or a date is missing. For ICTRP trials without the dates, the registry's own answer (WHO's item "prospective registration") is used | ctgov, ICTRP |
 | `days_registered_after_start` | whole number | `date_registered` minus `date_start`, in days; negative when registered before the start | ctgov, ICTRP |
 | `sample_size` | whole number | the planned (or, when the study is finished, actual) number of participants: ClinicalTrials.gov's enrolment count; the first number of the ICTRP's target size; for the OSF only when the whole answer is a number | all (OSF rarely) |
-| `sample_size_text` | text | the answer about the sample size as written | ICTRP, OSF |
+| `sample_size_text` | text | the answer about the sample size as written | ICTRP, OSF, AsPredicted |
 | `primary_outcomes` | text | the primary outcome measures (ClinicalTrials.gov: one per line) | ctgov, ICTRP |
 | `secondary_outcomes` | text | the secondary outcome measures | ctgov, ICTRP |
 | `conditions` | text | the conditions or health problems studied (ClinicalTrials.gov: one per line; ICTRP: separated by `;`) | ctgov, ICTRP |
